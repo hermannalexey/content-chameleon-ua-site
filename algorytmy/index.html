@@ -222,11 +222,9 @@
     card.classList.add('is-done');
   }
 
-  // Someone who already signed up on this device goes straight to the download
-  try {
-    var saved = localStorage.getItem(STORE);
-    if (saved) showDone(saved);
-  } catch (e) {}
+  // Every visit shows the form: the guide is only handed out after an email is sent.
+  // (Earlier versions remembered the visitor and skipped the form; drop that leftover.)
+  try { localStorage.removeItem(STORE); } catch (e) {}
 
   document.getElementById('lpJump').addEventListener('click', function () {
     setTimeout(function () { if (!card.classList.contains('is-done')) email.focus({ preventScroll: true }); }, 400);
@@ -267,7 +265,6 @@
       : Promise.resolve();
 
     send.then(function () {
-      try { localStorage.setItem(STORE, addr); } catch (e) {}
       if (window.gtag) gtag('event', 'generate_lead', { lead_source: utm.utm_source || 'direct', guide: 'algorytmy-2026-11' });
       showDone(addr);
     }).catch(function () {
