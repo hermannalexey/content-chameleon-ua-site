@@ -2506,3 +2506,14 @@ a:hover .pg-stack img:nth-child(3), .pg-stack:hover img:nth-child(3) { transform
   .gd-item { padding: 20px 18px; grid-template-columns: 34px 1fr; }
   .gd-more-grid { grid-template-columns: 1fr; }
 }
+
+/* Guide page: embedded video of the full talk */
+.gd-video { border-top: 1px solid var(--border); overflow: hidden; }
+.gd-video-inner { max-width: var(--max-w); margin: 0 auto; display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+.gd-video h2 { font-size: clamp(26px, 3.4vw, 44px); margin-bottom: 18px; }
+.gd-video-text p { color: var(--text-secondary); max-width: 440px; }
+.gd-video .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.gd-video-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 6px; background: #000; border: 1px solid var(--border);
+  box-shadow: 0 30px 80px color-mix(in srgb, var(--acc) 35%, transparent), 0 18px 40px rgba(0,0,0,0.5); }
+.gd-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 6px; }
+@media (max-width: 900px) { .gd-video-inner { grid-template-columns: 1fr; } }

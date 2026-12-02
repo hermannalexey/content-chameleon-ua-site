@@ -100,6 +100,8 @@ GUIDES = [
             ("Як знайти історію, коли тема вже є", "Відмотати тезу до конкретного вечора, коли це сталося з вами, і знайти конфлікт."),
             ("Як не зіпсувати хорошу історію", "Забагато декорацій, персонажі говорять як дописи в LinkedIn, штампи і зайві висновки."),
         ],
+        video=dict(id="_TORTQvcmhw", title="Сторітел для соцмереж", by="Ксенія Куца × Alex Hermann",
+                   text="Гайд — це короткий конспект ефіру. Повна версія з усіма прикладами тут: подивіться, а потім заберіть PDF, щоб мати шпаргалку під рукою."),
         next=("Хочете, щоб так виходило щоразу?", "Курс Ксенії Куцої «Сторітел та хуки»: як показувати, а не пояснювати, і писати перше речення, на якому читач зупиниться.",
               "courses/storytelling.html", "Курс «Сторітел та хуки» →"),
     ),
@@ -241,6 +243,27 @@ GA = '''  <!-- Google Analytics 4: runs only on the production domain, not on th
     }
   </script>'''
 
+def video_section(g, noun):
+    v = g.get("video")
+    if not v:
+        return ""
+    src = f"https://www.youtube-nocookie.com/embed/{v['id']}?rel=0&modestbranding=1"
+    return f'''  <section class="section gd-video">
+    <div class="gd-video-inner">
+      <div class="gd-video-text">
+        <span class="eyebrow">— Повний ефір{(' · ' + esc(v['by'])) if v.get('by') else ''}</span>
+        <h2>{esc(v['title'])}</h2>
+        <p>{esc(v['text'])}</p>
+        <div class="cta-row"><a href="#gdCard" class="btn btn-primary" data-gd-jump>Забрати {noun} →</a><a href="https://youtu.be/{v['id']}" class="btn btn-ghost" target="_blank" rel="noopener">Дивитися на YouTube</a></div>
+      </div>
+      <div class="gd-video-frame">
+        <iframe src="{src}" title="{esc(v['title'])} — Content Chameleon на YouTube" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+    </div>
+  </section>
+
+'''
+
 def page(g):
     b = "../"
     url = f"{SITE}guides/{g['slug']}.html"
@@ -359,7 +382,7 @@ def page(g):
     </div>
   </section>
 
-  <section class="section gd-next">
+{video_section(g, noun)}  <section class="section gd-next">
     <div class="gd-next-inner">
       <div>
         <h2>{esc(nh)}</h2>
