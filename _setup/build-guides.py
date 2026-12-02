@@ -371,7 +371,7 @@ def page(g):
     </div>
   </section>
 
-  <section class="section gd-inside">
+{video_section(g, noun)}  <section class="section gd-inside">
     <div class="section-inner">
       <span class="eyebrow">— Що всередині</span>
       <h2>{esc(g['inside_h'])}</h2>
@@ -382,7 +382,7 @@ def page(g):
     </div>
   </section>
 
-{video_section(g, noun)}  <section class="section gd-next">
+  <section class="section gd-next">
     <div class="gd-next-inner">
       <div>
         <h2>{esc(nh)}</h2>
