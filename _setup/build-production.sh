@@ -40,7 +40,7 @@ sed -i.bak 's#<head>#<head>\
 # Browsers cache CSS/JS, so stamp each deploy's version onto their links;
 # otherwise returning visitors see new HTML with old styles.
 find . -name '*.html' -print0 | xargs -0 sed -i.bak -E \
-  "s#(css/styles\.css|js/main\.js)(\?v=[^\"]*)?\"#\1?v=${V}\"#g"
+  "s#(css/styles\.css|js/main\.js|js/guide-form\.js)(\?v=[^\"]*)?\"#\1?v=${V}\"#g"
 find . -name '*.bak' -delete
 
 grep -q "styles.css?v=${V}" index.html || { echo "ERROR: CSS version stamp missing"; exit 1; }

@@ -9,6 +9,8 @@
 /systems/                             /systems/index.html          200
 /systems                              /systems/        301
 /tools/                               /tools/index.html            200
+/guides                               /courses/         301
+/guides/                              /courses/         301
 /tools                                /tools/          301
 
 # Old WordPress URLs -> new pages (same as .htaccess on the old host). GitHub Pages ignores this file.
@@ -56,3 +58,9 @@
 /conferences/sprint                  /conferences/sprint.html  301
 /tools/post-preview                  /tools/post-preview.html  301
 /tools/typing-trainer                /tools/typing-trainer.html  301
+/guides/start-writing                   /guides/start-writing.html  301
+/guides/storytelling                    /guides/storytelling.html  301
+/guides/post-review                     /guides/post-review.html  301
+/guides/vanity-metrics                  /guides/vanity-metrics.html  301
+/guides/outdated-tactics                /guides/outdated-tactics.html  301
+/guides/linkedin-audit                  /guides/linkedin-audit.html  301
