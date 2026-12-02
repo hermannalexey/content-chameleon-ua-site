@@ -13,6 +13,11 @@ var GUIDES = {
     subject: 'Ваш гайд: знов ці алгоритми LinkedIn (листопад 2026)',
     note: 'Попереджаємо ще раз: там матюки. Якщо вам менше 18 — зробіть собі чаю.'
   },
+  'algorytmy-linkedin': {
+    url: SITE + 'guides/files/algorytmy-linkedin-lystopad-2026-content-chameleon.pdf',
+    title: 'Алгоритми LinkedIn: що змінилося в листопаді 2026 і що з цим робити',
+    subject: 'Ваш гайд: алгоритми LinkedIn (листопад 2026)'
+  },
   'storytelling': {
     url: SITE + 'guides/files/yak-pysaty-istorii-content-chameleon.pdf',
     title: 'Як писати історії для соцмереж і не тільки',
