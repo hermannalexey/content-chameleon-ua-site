@@ -145,7 +145,7 @@
         <h1 class="cr-hero-h1">Плануєте змінити роботу чи продавати свої послуги? Почніть з <span class="accent">LinkedIn</span></h1>
         <p class="hp-hero-body">Спільнота Content Chameleon для тих, хто хоче вести LinkedIn без пафосу і фальші. Уроки, чеклисти й завдання від команди, яка щодня робить це для клієнтів, і люди поруч, у яких можна спитати.</p>
         <div class="cta-row">
-          <a href="https://www.skool.com/content-chameleon-6914/about" class="btn btn-primary" target="_blank" rel="noopener" data-join>Приєднатися за $10 на місяць →</a>
+          <a href="https://www.skool.com/content-chameleon-6914/about?utm_source=content-chameleon.com&amp;utm_medium=website&amp;utm_campaign=community&amp;utm_content=hero" data-place="hero" class="btn btn-primary" target="_blank" rel="noopener" data-join>Приєднатися за $10 на місяць →</a>
           <a href="#inside" class="btn btn-ghost">Що всередині ↓</a>
         </div>
         <p class="cr-note">Спільнота виросла з безкоштовної, де з 2024 року зібралося понад 250 людей.</p>
@@ -249,7 +249,7 @@
       <h2 class="cr-price-num">$10 на місяць</h2>
       <p class="hp-lead">Усі шість блоків, нові уроки, Q&amp;A і люди, які роблять те саме, що й ви.</p>
       <div class="cta-row">
-        <a href="https://www.skool.com/content-chameleon-6914/about" class="btn hp-btn-dark" target="_blank" rel="noopener" data-join>Приєднатися →</a>
+        <a href="https://www.skool.com/content-chameleon-6914/about?utm_source=content-chameleon.com&amp;utm_medium=website&amp;utm_campaign=community&amp;utm_content=price" data-place="price" class="btn hp-btn-dark" target="_blank" rel="noopener" data-join>Приєднатися →</a>
       </div>
     </div>
   </section>
@@ -301,7 +301,7 @@
     <div class="hp-inner">
       <h2 class="hp-h2">Почніть з LinkedIn</h2>
       <div class="cta-row">
-        <a href="https://www.skool.com/content-chameleon-6914/about" class="btn btn-primary" target="_blank" rel="noopener" data-join>Приєднатися за $10 на місяць →</a>
+        <a href="https://www.skool.com/content-chameleon-6914/about?utm_source=content-chameleon.com&amp;utm_medium=website&amp;utm_campaign=community&amp;utm_content=final" data-place="final" class="btn btn-primary" target="_blank" rel="noopener" data-join>Приєднатися за $10 на місяць →</a>
       </div>
     </div>
   </section>
@@ -310,7 +310,7 @@
 
 <div class="cr-sticky" id="crSticky">
   <b>$10 на місяць</b>
-  <a href="https://www.skool.com/content-chameleon-6914/about" class="btn btn-primary" target="_blank" rel="noopener" data-join>Приєднатися →</a>
+  <a href="https://www.skool.com/content-chameleon-6914/about?utm_source=content-chameleon.com&amp;utm_medium=website&amp;utm_campaign=community&amp;utm_content=sticky" data-place="sticky" class="btn btn-primary" target="_blank" rel="noopener" data-join>Приєднатися →</a>
 </div>
 
 <div id="site-footer"><!-- rendered from js/main.js by _setup/render-chrome.py -->
@@ -368,6 +368,13 @@
 </div>
 <script src="../js/main.js"></script>
 <script>
+  // GA4: one event per click on a Skool button, with the button's place on the page.
+  // Skool itself may not report UTM tags, so this is the reliable count of clicks from the site.
+  document.querySelectorAll('[data-join]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      if (window.gtag) gtag('event', 'skool_click', { placement: a.dataset.place, link_url: a.href });
+    });
+  });
   // Phones: show the join bar once the hero is out of view, hide it on the price and final screens.
   (function () {
     var bar = document.getElementById('crSticky');
