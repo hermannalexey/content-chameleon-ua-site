@@ -26,7 +26,7 @@
 
 ## 2. Оплата (з 03.12.2026 гайд платний)
 
-PDF **не лежить на сайті**: він на Google Drive, і скрипт надсилає його вкладенням після оплати. Старий шлях `algorytmy/*.pdf` віддає 410 (правило в `.htaccess`).
+PDF **не лежить на сайті**: він на Google Drive (приватний файл у папці з таблицею лідів), і скрипт надсилає його вкладенням після оплати. Старий шлях `algorytmy/*.pdf` після деплою дає 404.
 Локальна копія PDF: `Content Chameleon Claude/Платні гайди/` (поза репозиторієм, бо репозиторій публічний).
 
 Оплата йде через **інтернет-еквайринг monobank** на ФОП (Fondy розглядали і відмовились через відгуки).
@@ -43,7 +43,7 @@ PDF **не лежить на сайті**: він на Google Drive, і скри
 3. Завантажити PDF на Drive, id файлу (з посилання `.../file/d/<ID>/view`) вставити в `fileId` у `PAID_GUIDES`.
 4. Ціну вписати в 4 місця однаково: `price` у `PAID_GUIDES` (Code.gs, саме ця сума списується), `window.GUIDE.price` у `algorytmy/index.html` і `algorytmy/dyakuyu.html`, `price` гайда `algorytmy` у `_setup/build-guides.py` (потім `python3 _setup/build-guides.py && python3 _setup/render-chrome.py`).
 5. Вставити новий Code.gs у проєкт, запустити `testPaidSetup` (дасть дозволи на Drive і зовнішні запити, перевірить токен, надішле вам тестовий лист з PDF), потім Deploy → Manage deployments → New version.
-6. Задеплоїти сайт і купити гайд самому, перевірити рядок в «Оплати».
+6. Задеплоїти сайт (`git push origin main:live`, Cloudflare) і купити гайд самому, перевірити рядок в «Оплати».
 
 Поки `price` = 0 або немає `fileId` чи `MONO_TOKEN`, продаж закритий: кнопка на сторінці неактивна, скрипт відповідає `closed`.
 

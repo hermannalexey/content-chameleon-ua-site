@@ -16,10 +16,6 @@ RewriteRule ^(ua|en)/?$ / [L,R=301]
 RewriteRule ^(vacancii-ua|vacancii-en|copywriter-ua|lead-generation-specialist-ua|social-media-butterfly-ua)/?$ /vacancies.html [L,R=301]
 RewriteRule ^(wp-admin|wp-login\.php|wp-content|wp-includes|xmlrpc\.php|feed)(/.*)?$ / [L,R=301]
 
-# The 18+ guide is paid since 2026-12-03: its PDF is emailed after payment and must not be served,
-# even if an old copy is still on the server (410 Gone)
-RewriteRule ^algorytmy/.+\.pdf$ - [G,L]
-
 # Caching
 <IfModule mod_expires.c>
   ExpiresActive On
