@@ -75,10 +75,11 @@ var PAID_GUIDES = {
     returnUrl: SITE + 'courses/interviews-dostup.html'
   }
 };
-// Перші відео в Instagram обіцяли гайд 18+ безкоштовно: для відвідувачів з Instagram (utm_source або referrer)
-// він лишається безкоштовним до цієї дати (не включно). Після неї — тільки за оплату.
-var INSTAGRAM_FREE_GUIDE = 'algorytmy-2026-11';
-var INSTAGRAM_FREE_UNTIL = '2027-01-01';
+// У відео в TikTok, Instagram і YouTube гайд 18+ обіцяли безкоштовно: хто прийшов звідти (utm_source=tiktok|instagram|youtube
+// або перехід з цих сайтів), отримує його безкоштовно. Хто прийшов з сайту чи напряму — платить.
+// SOCIAL_FREE_UNTIL: дата, з якої безкоштовно більше не даємо ('' = без кінцевої дати). Та сама дата — socialFreeUntil на сторінці.
+var SOCIAL_FREE_GUIDE = 'algorytmy-2026-11';
+var SOCIAL_FREE_UNTIL = '';
 // Адреса цього web app (/exec). Сюди mono шле повідомлення про оплату.
 var WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxWREKi2mLVj7D6MZSeQy48rY-PU1rmybeBSJrPEPlAGqSI0JMP1oFNOEpBChvS-FM/exec';
 // Токен mono НЕ пишемо в код: Project Settings → Script Properties → MONO_TOKEN = X-Token з кабінету еквайрингу
@@ -120,7 +121,7 @@ function freeLead(p) {
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return out('bad email');
   // Бот: заповнив приховане поле або прийшов не з нашої форми. Відповідаємо «ok», щоб не підказувати.
   var guide = GUIDES.hasOwnProperty(p.guide) ? GUIDES[p.guide] : null;
-  if (!guide && p.guide === INSTAGRAM_FREE_GUIDE && instagramFree(p)) guide = PAID_GUIDES[INSTAGRAM_FREE_GUIDE];
+  if (!guide && p.guide === SOCIAL_FREE_GUIDE && socialFree(p)) guide = PAID_GUIDES[SOCIAL_FREE_GUIDE];
   if (p.website || !guide) return out('ok');
 
   var lock = LockService.getScriptLock();
@@ -153,10 +154,12 @@ function freeLead(p) {
   return out('ok');
 }
 
-// Людина прийшла з Instagram, а безкоштовний період ще триває
-function instagramFree(p) {
-  if (new Date() >= new Date(INSTAGRAM_FREE_UNTIL + 'T00:00:00+02:00')) return false;
-  return /instagram/i.test(String(p.utm_source || '')) || /(^|\.)instagram\.com/i.test(String(p.referrer || '').split('/')[2] || '');
+// Людина прийшла з TikTok, Instagram чи YouTube, а безкоштовний період ще триває
+function socialFree(p) {
+  if (SOCIAL_FREE_UNTIL && new Date() >= new Date(SOCIAL_FREE_UNTIL + 'T00:00:00+02:00')) return false;
+  var host = String(p.referrer || '').split('/')[2] || '';
+  return /tiktok|instagram|youtube/i.test(String(p.utm_source || '')) ||
+    /(^|\.)(tiktok\.com|instagram\.com|youtube\.com|youtu\.be)$/i.test(host);
 }
 
 // Ім'я потрапляє в лист. Дозволяємо тільки літери, пробіли, апостроф і дефіс; якщо є щось інше

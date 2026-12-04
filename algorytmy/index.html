@@ -45,13 +45,14 @@
     /* ===== SETTINGS =====
        endpoint: the Google Apps Script web app URL (ends with /exec). See _setup/guide-leads/README.md
        price:    shown on the button only. The amount actually charged is `price` in PAID_GUIDES in Code.gs: keep both equal.
-       instagramFreeUntil: visitors from Instagram (utm_source or referrer) get the guide free until this date, because the
-                 first Instagram videos promised it free. Same date as INSTAGRAM_FREE_UNTIL in Code.gs.
+       socialFreeUntil: visitors from TikTok, Instagram or YouTube (utm_source or referrer) get the guide free, because the
+                 videos there promised it free. '' = no end date; otherwise free until this date. Same as SOCIAL_FREE_UNTIL in Code.gs.
+                 Everyone else (site, direct) pays.
        The PDF is not on the site: the script emails it as an attachment after monobank confirms the payment. */
     window.GUIDE = {
       endpoint: 'https://script.google.com/macros/s/AKfycbxWREKi2mLVj7D6MZSeQy48rY-PU1rmybeBSJrPEPlAGqSI0JMP1oFNOEpBChvS-FM/exec',
       price: 299,
-      instagramFreeUntil: '2027-01-01'
+      socialFreeUntil: ''
     };
   </script>
 
@@ -219,23 +220,26 @@
   ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) { utm[k] = qs.get(k) || ''; });
   if (!utm.utm_source && qs.get('s')) utm.utm_source = qs.get('s');
 
-  // The first Instagram videos promised this guide for free: Instagram visitors still get it free until the cut-off
+  // Videos on TikTok, Instagram and YouTube promised this guide for free: visitors from there get it free
   var refHost = (document.referrer.split('/')[2] || '').toLowerCase();
-  var fromInstagram = /instagram/i.test(utm.utm_source) || /(^|\.)instagram\.com$/.test(refHost);
+  var NAMES = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube' };
+  var social = (utm.utm_source.toLowerCase().match(/tiktok|instagram|youtube/) || [])[0] ||
+    ((refHost.match(/(?:^|\.)(tiktok|instagram|youtube)\.com$/) || [])[1]) || (/(^|\.)youtu\.be$/.test(refHost) ? 'youtube' : '');
   try {
-    if (fromInstagram) sessionStorage.setItem('cc_ig', '1');
-    else fromInstagram = sessionStorage.getItem('cc_ig') === '1';
+    if (social) sessionStorage.setItem('cc_social', social);
+    else social = sessionStorage.getItem('cc_social') || (sessionStorage.getItem('cc_ig') === '1' ? 'instagram' : '');
   } catch (e) {}
-  if (fromInstagram && !utm.utm_source) utm.utm_source = 'instagram';
-  var FREE = fromInstagram && !!cfg.instagramFreeUntil && new Date() < new Date(cfg.instagramFreeUntil + 'T00:00:00+02:00');
+  if (!NAMES[social]) social = '';
+  if (social && !utm.utm_source) utm.utm_source = social;
+  var FREE = !!social && (!cfg.socialFreeUntil || new Date() < new Date(cfg.socialFreeUntil + 'T00:00:00+02:00'));
 
   var BTN_TEXT = FREE ? 'Отримати гайд на пошту →' : cfg.price ? 'Купити за ' + cfg.price + ' грн →' : 'Перейти до оплати →';
   var open = !!(cfg.endpoint && (cfg.price || FREE));
 
   if (FREE) {
     document.getElementById('lpTitle').textContent = 'Забрати гайд';
-    document.getElementById('lpIntro').textContent = 'Ви з Instagram, тож для вас гайд безкоштовний, як і обіцяли. Залиште пошту, і PDF прийде листом.';
-    document.querySelector('.lp-badge').textContent = 'Безкоштовно для Instagram · 18+';
+    document.getElementById('lpIntro').textContent = 'Ви з ' + NAMES[social] + ', тож для вас гайд безкоштовний, як і обіцяли. Залиште пошту, і PDF прийде листом.';
+    document.querySelector('.lp-badge').textContent = 'Безкоштовно для ' + NAMES[social] + ' · 18+';
     document.getElementById('lpJump').textContent = 'Забрати гайд →';
   }
 
@@ -296,7 +300,7 @@
       // Free lead: the script logs it and emails the PDF. Apps Script sends no CORS headers here, so the response is opaque.
       fetch(cfg.endpoint, { method: 'POST', mode: 'no-cors', body: data, keepalive: true })
         .then(function () {
-          if (window.gtag) gtag('event', 'generate_lead', { lead_source: 'instagram', guide: GUIDE_ID });
+          if (window.gtag) gtag('event', 'generate_lead', { lead_source: social, guide: GUIDE_ID });
           document.getElementById('lpDoneEmail').textContent = addr;
           card.classList.add('is-done');
         })
