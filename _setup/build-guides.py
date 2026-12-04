@@ -49,7 +49,9 @@ GUIDES = [
     ),
     dict(
         slug="algorytmy", page=None, href="algorytmy/", acc="orange", tag="18+ · з матюками",
-        kind="Гайд · 14 сторінок",
+        kind="Гайд · 14 сторінок", paid=True,
+        # Платний: ціну тримати однаковою тут, у window.GUIDE.price на algorytmy/index.html і dyakuyu.html та в PAID_GUIDES у Code.gs
+        price=299,
         title="Знов ці алгоритми: версія 18+",
         card="Той самий звіт про листопадові зміни LinkedIn, але живою мовою, з матюками і без цензури. Бо всіх уже все втомило.",
         imgs=["cover.jpg", "page-04.jpg", "page-13.jpg"],
@@ -215,15 +217,19 @@ def stack(g, base, alt):
     cls = "pg-stack pg-stack--wide" if g.get("wide") else "pg-stack"
     return f'<div class="{cls}">' + "".join(out) + "</div>"
 
+def price_label(g):
+    if not g.get("paid"): return "Безкоштовно"
+    return f"{g['price']} грн" if g.get("price") else "Платний"
+
 def card(g, base):
     tag = f'<span class="lib-tag">{esc(g["tag"])}</span>' if g.get("tag") else ""
     return f'''<a class="lib-card acc-{g['acc']}" href="{href_of(g, base)}">
           <div class="lib-vis">{tag}{stack(g, base, "Обкладинка: " + g["title"])}</div>
           <div class="lib-body">
-            <span class="lib-kind">{esc(g['kind'])} · Безкоштовно</span>
+            <span class="lib-kind">{esc(g['kind'])} · {price_label(g)}</span>
             <h3>{esc(g['title'])}</h3>
             <p>{esc(g['card'])}</p>
-            <span class="lib-go">Отримати →</span>
+            <span class="lib-go">{"Купити" if g.get("paid") else "Отримати"} →</span>
           </div>
         </a>'''
 

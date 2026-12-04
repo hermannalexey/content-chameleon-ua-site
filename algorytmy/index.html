@@ -42,12 +42,13 @@
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
 
   <script>
-    /* ===== SETTINGS: the only two lines to change =====
+    /* ===== SETTINGS =====
        endpoint: the Google Apps Script web app URL (ends with /exec). See _setup/guide-leads/README.md
-       pdf:      link to the guide PDF. Same link goes into GUIDE_URL in the Apps Script. */
+       price:    shown on the button only. The amount actually charged is `price` in PAID_GUIDES in Code.gs: keep both equal.
+       The PDF is not on the site: the script emails it as an attachment after monobank confirms the payment. */
     window.GUIDE = {
       endpoint: 'https://script.google.com/macros/s/AKfycbxWREKi2mLVj7D6MZSeQy48rY-PU1rmybeBSJrPEPlAGqSI0JMP1oFNOEpBChvS-FM/exec',
-      pdf: 'znov-ci-algorytmy-linkedin-2026-11.pdf'
+      price: 299
     };
   </script>
 
@@ -78,13 +79,8 @@
     .lp-error { font-size: 14px; color: #E07A70; margin-top: 12px; display: none; }
     .lp-warn { margin-top: 18px; padding: 12px 14px; border: 1px dashed #C2554B; border-radius: 3px; font-size: 13px; line-height: 1.5; color: #E07A70; display: none; }
 
-    .lp-done { display: none; }
-    .lp-done h2 { color: var(--green); }
-    .lp-done p { font-size: 15px; color: var(--text-secondary); }
-    .lp-done p + p { margin-top: 12px; }
-    .lp-done .btn { margin: 20px 0 16px; }
-    .is-done .lp-form { display: none; }
-    .is-done .lp-done { display: block; }
+    .lp-price { font-family: var(--font-display); font-size: 34px; font-weight: 500; color: var(--text); margin: 4px 0 18px; }
+    .lp-price small { font-size: 14px; color: var(--text-secondary); font-weight: 400; margin-left: 6px; }
 
     .lp-inside { border-top: 1px solid var(--border); }
     .lp-inside-inner { max-width: var(--max-w); margin: 0 auto; padding: clamp(56px, 7vw, 96px) var(--side-pad); }
@@ -122,7 +118,7 @@
 <header class="lp-top">
   <div class="lp-top-inner">
     <a href="../index.html"><img src="../images/logo.png" alt="Content Chameleon" width="140" height="38"></a>
-    <span class="lp-badge">Безкоштовний гайд · 18+</span>
+    <span class="lp-badge">Гайд · 18+</span>
   </div>
 </header>
 
@@ -137,8 +133,9 @@
 
     <div class="lp-card" id="lpCard">
       <form class="lp-form" id="lpForm" novalidate>
-        <h2>Забрати гайд</h2>
-        <p class="lp-intro">Залиште пошту, і гайд відкриється тут же. Копію надішлемо листом, щоб не загубили.</p>
+        <h2>Купити гайд</h2>
+        <p class="lp-price" id="lpPrice" hidden></p>
+        <p class="lp-intro">PDF на 14 сторінок. Оплата карткою, Apple Pay або Google Pay через monobank. Одразу після оплати гайд прийде на пошту.</p>
         <label class="lp-field">
           <span>Пошта</span>
           <input type="email" name="email" id="lpEmail" autocomplete="email" inputmode="email" placeholder="you@company.com" required>
@@ -148,19 +145,11 @@
           <input type="text" name="name" autocomplete="given-name" placeholder="Як до вас звертатися">
         </label>
         <label class="lp-hp" aria-hidden="true">Не заповнюйте <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-        <button type="submit" class="btn btn-primary" id="lpSubmit">Скачати гайд →</button>
+        <button type="submit" class="btn btn-primary" id="lpSubmit">Перейти до оплати →</button>
         <p class="lp-error" id="lpError" role="alert"></p>
-        <p class="lp-consent">Залишаючи пошту, ви погоджуєтеся отримувати листи від Content Chameleon про LinkedIn і продажі. Без спаму, відписатися можна будь-коли.</p>
-        <div class="lp-warn" id="lpWarn">Форма ще не підключена до Google Таблиці: пошти зараз нікуди не зберігаються. Вставте адресу скрипта в <code>window.GUIDE.endpoint</code>.</div>
+        <p class="lp-consent">Гайд 18+: всередині матюки. Пошта потрібна, щоб надіслати PDF; також ми можемо писати вам про LinkedIn і продажі. Без спаму, відписатися можна будь-коли.</p>
+        <div class="lp-warn" id="lpWarn">Продаж ще не відкрито: вкажіть ціну в <code>window.GUIDE.price</code> на сторінці і в <code>PAID_GUIDES</code> у скрипті.</div>
       </form>
-
-      <div class="lp-done" aria-live="polite">
-        <h2>Тримайте</h2>
-        <a class="btn btn-primary" id="lpDownload" href="#" target="_blank" rel="noopener">Відкрити гайд (PDF) →</a>
-        <p>Копія вже летить на <b id="lpDoneEmail"></b>. Не бачите листа за кілька хвилин? Загляньте в «Промоакції» або «Спам».</p>
-        <p>Якщо вам менше 18 або алергія на матюки, закрийте документ і зробіть собі чаю. Ми попереджали.</p>
-        <p class="lp-community">Хочете розібратися з LinkedIn ґрунтовно? У нашій спільноті шість блоків від профілю до продажів і команда практиків, $10 на місяць. <a href="../courses/community.html">Що всередині →</a></p>
-      </div>
     </div>
   </section>
 
@@ -187,7 +176,7 @@
     <div class="lp-last-inner">
       <h2>І не треба після кожного апдейту міняти всю стратегію</h2>
       <p>Бо через пів року експерти знов щось придумають. У гайді коротко: що з цього справді варто змінити, а що можна пропустити.</p>
-      <a href="#lpCard" class="btn btn-primary" id="lpJump">Забрати гайд →</a>
+      <a href="#lpCard" class="btn btn-primary" id="lpJump">Купити гайд →</a>
     </div>
   </section>
 </main>
@@ -207,10 +196,17 @@
   var email = document.getElementById('lpEmail');
   var btn = document.getElementById('lpSubmit');
   var err = document.getElementById('lpError');
-  var STORE = 'cc_guide_algorytmy_2026_11';
+  var GUIDE_ID = 'algorytmy-2026-11';
+  var BTN_TEXT = cfg.price ? 'Купити за ' + cfg.price + ' грн →' : 'Перейти до оплати →';
+  var open = !!(cfg.endpoint && cfg.price);
 
-  if (!cfg.endpoint) document.getElementById('lpWarn').style.display = 'block';
-  document.getElementById('lpDownload').href = cfg.pdf;
+  btn.textContent = BTN_TEXT;
+  if (cfg.price) {
+    var priceEl = document.getElementById('lpPrice');
+    priceEl.innerHTML = cfg.price + ' грн<small>PDF · 14 сторінок</small>';
+    priceEl.hidden = false;
+  }
+  if (!open) { document.getElementById('lpWarn').style.display = 'block'; btn.disabled = true; }
 
   // Where the visitor came from: utm_* in the link (e.g. ?utm_source=tiktok), else the referrer
   var qs = new URLSearchParams(location.search);
@@ -218,34 +214,38 @@
   ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) { utm[k] = qs.get(k) || ''; });
   if (!utm.utm_source && qs.get('s')) utm.utm_source = qs.get('s');
 
-  function showDone(addr) {
-    document.getElementById('lpDoneEmail').textContent = addr;
-    card.classList.add('is-done');
-  }
-
-  // Every visit shows the form: the guide is only handed out after an email is sent.
-  // (Earlier versions remembered the visitor and skipped the form; drop that leftover.)
-  try { localStorage.removeItem(STORE); } catch (e) {}
+  // Leftover from the free version, which remembered visitors
+  try { localStorage.removeItem('cc_guide_algorytmy_2026_11'); } catch (e) {}
 
   document.getElementById('lpJump').addEventListener('click', function () {
-    setTimeout(function () { if (!card.classList.contains('is-done')) email.focus({ preventScroll: true }); }, 400);
+    setTimeout(function () { email.focus({ preventScroll: true }); }, 400);
   });
 
   function fail(msg) {
     err.textContent = msg;
     err.style.display = 'block';
+    btn.disabled = false;
+    btn.textContent = BTN_TEXT;
   }
+
+  var MESSAGES = {
+    email: 'Схоже, в пошті помилка. Перевірте, будь ласка.',
+    closed: 'Продаж тимчасово закрито. Напишіть нам, і ми надішлемо гайд вручну.',
+    busy: 'Забагато замовлень за годину. Спробуйте трохи пізніше.'
+  };
 
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     err.style.display = 'none';
+    if (!open) return;
     var addr = email.value.trim().toLowerCase();
     var ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(addr);
     email.setAttribute('aria-invalid', ok ? 'false' : 'true');
-    if (!ok) { fail('Схоже, в пошті помилка. Перевірте, будь ласка.'); email.focus(); return; }
-    if (form.website.value) { showDone(addr); return; } // bot
+    if (!ok) { fail(MESSAGES.email); email.focus(); return; }
+    if (form.website.value) return; // bot
 
     var data = new URLSearchParams({
+      action: 'buy',
       email: addr,
       name: form.name.value.trim(),
       utm_source: utm.utm_source,
@@ -253,26 +253,24 @@
       utm_campaign: utm.utm_campaign,
       utm_content: utm.utm_content,
       referrer: document.referrer || '',
-      page: location.origin + location.pathname,
-      guide: 'algorytmy-2026-11'
+      guide: GUIDE_ID
     });
 
     btn.disabled = true;
-    btn.textContent = 'Секунду…';
+    btn.textContent = 'Створюємо рахунок…';
 
-    var send = cfg.endpoint
-      // Apps Script does not send CORS headers, so the response is opaque: a resolved fetch means it was delivered
-      ? fetch(cfg.endpoint, { method: 'POST', mode: 'no-cors', body: data, keepalive: true })
-      : Promise.resolve();
-
-    send.then(function () {
-      if (window.gtag) gtag('event', 'generate_lead', { lead_source: utm.utm_source || 'direct', guide: 'algorytmy-2026-11' });
-      showDone(addr);
-    }).catch(function () {
-      btn.disabled = false;
-      btn.textContent = 'Скачати гайд →';
-      fail('Не вийшло відправити. Перевірте інтернет і спробуйте ще раз.');
-    });
+    // The script creates a monobank invoice and answers with its payment page
+    fetch(cfg.endpoint, { method: 'POST', body: data })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.pageUrl || !/^https:\/\//.test(res.pageUrl)) {
+          fail(MESSAGES[res && res.error] || 'Не вийшло створити оплату. Спробуйте ще раз за хвилину.');
+          return;
+        }
+        if (window.gtag) gtag('event', 'begin_checkout', { currency: 'UAH', value: cfg.price, lead_source: utm.utm_source || 'direct', guide: GUIDE_ID });
+        location.href = res.pageUrl;
+      })
+      .catch(function () { fail('Не вийшло зʼєднатися. Перевірте інтернет і спробуйте ще раз.'); });
   });
 })();
 </script>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <!-- Google Analytics 4: runs only on the production domain, not on the GitHub Pages test copy -->
+  <script>
+    if (/(^|\.)content-chameleon\.com$/.test(location.hostname)) {
+      var gaScript = document.createElement('script');
+      gaScript.async = true;
+      gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-2GRVBJKWJ1';
+      document.head.appendChild(gaScript);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', 'G-2GRVBJKWJ1');
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Return page after monobank payment (redirectUrl of the invoice): never indexed. data-keep-noindex stops the deploy from stripping it. -->
+  <meta name="robots" content="noindex, nofollow" data-keep-noindex>
+  <title>Дякуємо за покупку — Content Chameleon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Roboto+Flex:opsz,wght@8..144,300;8..144,400;8..144,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="../images/favicon-32.png">
+
+  <script>
+    /* Same Apps Script web app as on algorytmy/index.html. It checks the order with monobank. */
+    window.GUIDE = {
+      endpoint: 'https://script.google.com/macros/s/AKfycbxWREKi2mLVj7D6MZSeQy48rY-PU1rmybeBSJrPEPlAGqSI0JMP1oFNOEpBChvS-FM/exec',
+      price: 299
+    };
+  </script>
+
+  <style>
+    .ty-top { border-bottom: 1px solid var(--border); }
+    .ty-top-inner { max-width: var(--max-w); margin: 0 auto; padding: 18px var(--side-pad); }
+    .ty-top img { width: 132px; height: auto; }
+    .ty { max-width: 640px; margin: 0 auto; padding: clamp(56px, 9vw, 120px) var(--side-pad); min-height: 60vh; }
+    .ty h1 { font-size: clamp(32px, 5vw, 56px); line-height: 1.02; margin-bottom: 24px; }
+    .ty p { font-size: 17px; color: var(--text-secondary); }
+    .ty p + p { margin-top: 14px; }
+    .ty b { color: var(--text); }
+    .ty .btn { margin-top: 28px; }
+    .ty-community { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .ty-community a { color: var(--green); font-weight: 600; white-space: nowrap; }
+    .ty-state { display: none; }
+    .ty-state.on { display: block; }
+    .ty-ok h1 { color: var(--green); }
+    .ty-spin { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--green); border-radius: 50%; animation: tyspin .8s linear infinite; vertical-align: -3px; margin-right: 10px; }
+    @keyframes tyspin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<header class="ty-top">
+  <div class="ty-top-inner">
+    <a href="../index.html"><img src="../images/logo.png" alt="Content Chameleon" width="140" height="38"></a>
+  </div>
+</header>
+
+<main class="ty" aria-live="polite">
+  <div class="ty-state on" id="tyWait">
+    <h1>Перевіряємо оплату</h1>
+    <p><span class="ty-spin" aria-hidden="true"></span>Кілька секунд, питаємо в monobank.</p>
+  </div>
+
+  <div class="ty-state ty-ok" id="tyOk">
+    <h1>Дякуємо! Гайд уже на пошті</h1>
+    <p>PDF «Знов ці алгоритми» у вкладенні до листа від <b>Content Chameleon</b>. Не бачите його за кілька хвилин? Загляньте в «Промоакції» або «Спам».</p>
+    <p>Якщо вам менше 18 або алергія на матюки, закрийте документ і зробіть собі чаю. Ми попереджали.</p>
+    <p class="ty-community">Хочете розібратися з LinkedIn ґрунтовно? У нашій спільноті шість блоків від профілю до продажів і команда практиків, $10 на місяць. <a href="../courses/community.html">Що всередині →</a></p>
+    <a class="btn btn-primary" href="../courses/#free">Інші матеріали →</a>
+  </div>
+
+  <div class="ty-state" id="tySlow">
+    <h1>Оплата ще обробляється</h1>
+    <p>Так буває: банк іноді підтверджує платіж за кілька хвилин. Щойно monobank його підтвердить, гайд прийде на пошту, вказану при оплаті. Нічого більше робити не треба.</p>
+    <p>Якщо за пів години листа немає, просто відповідайте на будь-який наш лист або напишіть нам, і ми розберемося.</p>
+  </div>
+
+  <div class="ty-state" id="tyFail">
+    <h1>Оплата не пройшла</h1>
+    <p>Гроші не списано. Спробуйте ще раз, іншою карткою або через Apple Pay / Google Pay.</p>
+    <a class="btn btn-primary" href="./">Повернутися до гайду →</a>
+  </div>
+</main>
+
+<script>
+(function () {
+  var cfg = window.GUIDE || {};
+  var order = new URLSearchParams(location.search).get('order') || '';
+  var tries = 0;
+
+  function show(id) {
+    ['tyWait', 'tyOk', 'tySlow', 'tyFail'].forEach(function (s) {
+      document.getElementById(s).classList.toggle('on', s === id);
+    });
+  }
+
+  if (!/^cc-[0-9a-f]{16}$/.test(order) || !cfg.endpoint) { show('tySlow'); return; }
+
+  function check() {
+    tries++;
+    fetch(cfg.endpoint, { method: 'POST', body: new URLSearchParams({ action: 'check', order: order }) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        var st = res && res.status;
+        if (st === 'success') {
+          show('tyOk');
+          // Once per order, even if the page is reloaded
+          var key = 'cc_paid_' + order;
+          if (window.gtag && !localStorage.getItem(key)) {
+            gtag('event', 'purchase', { transaction_id: order, currency: 'UAH', value: cfg.price,
+              items: [{ item_id: 'algorytmy-2026-11', item_name: 'Знов ці алгоритми (18+)', price: cfg.price, quantity: 1 }] });
+            try { localStorage.setItem(key, '1'); } catch (e) {}
+          }
+        } else if (st === 'failure') {
+          show('tyFail');
+        } else if (tries < 10) {
+          setTimeout(check, 4000);
+        } else {
+          show('tySlow');
+        }
+      })
+      .catch(function () { if (tries < 10) setTimeout(check, 4000); else show('tySlow'); });
+  }
+  check();
+})();
+</script>
+</body>
+</html>
