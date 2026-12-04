@@ -57,6 +57,22 @@ var PAID_GUIDES = {
     filename: 'znov-ci-algorytmy-linkedin-2026-11.pdf',
     note: 'Попереджаємо ще раз: там матюки. Якщо вам менше 18 — зробіть собі чаю.',
     returnUrl: SITE + 'algorytmy/dyakuyu.html'
+  },
+  // Майстерклас: замість вкладення — сторінка доступу з відео і PDF (файли завеликі для листа).
+  // video: id відео YouTube (доступ «за посиланням»). files: PDF у папці «Майстерклас «Інтерв'ю з експертом» — матеріали»
+  // на Drive, папка відкрита «всім, хто має посилання» (посилання бачить тільки той, хто оплатив).
+  'interviews-masterclass': {
+    price: 4506,
+    item: "Майстерклас «Інтерв'ю з експертом»",
+    title: "Інтерв'ю з експертом: як дістати матеріал для сильного контенту",
+    subject: "Ваш доступ до майстеркласу «Інтерв'ю з експертом»",
+    video: 'g5pl0Av9D4Y',
+    files: [
+      { title: "Шпаргалка-карта інтерв'ю", about: 'Що перевіряти у відповіді експерта. 10 сторінок', id: '175MlXEddJ-DsLPQr8gMp0pXY-Jp5uST8' },
+      { title: "Банк питань для інтерв'ю", about: '600+ питань і уточнень під різні прогалини. 49 сторінок', id: '1UawhQek-cL5guMGRjE0XJmIgdSliSZUN' },
+      { title: 'Слайди майстеркласу', about: 'Усі схеми й приклади з відео. 35 слайдів', id: '13EFHXqr2ZXxLO0ISRHVvsmGCgi1JAnDB' }
+    ],
+    returnUrl: SITE + 'courses/interviews-dostup.html'
   }
 };
 // Перші відео в Instagram обіцяли гайд 18+ безкоштовно: для відвідувачів з Instagram (utm_source або referrer)
@@ -198,7 +214,7 @@ function createOrder(p) {
   var g = PAID_GUIDES.hasOwnProperty(p.guide) ? PAID_GUIDES[p.guide] : null;
   if (p.website || !g) return { error: 'guide' };
   var token = monoToken();
-  if (!g.price || !g.fileId || !token) return { error: 'closed' };
+  if (!g.price || !(g.fileId || g.files) || !token) return { error: 'closed' };
 
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -212,8 +228,8 @@ function createOrder(p) {
       payload: JSON.stringify({
         amount: amount, ccy: 980,
         merchantPaymInfo: {
-          reference: order, destination: 'Гайд «' + g.title + '»',
-          basketOrder: [{ name: 'PDF-гайд «' + g.title + '»', qty: 1, sum: amount, total: amount, unit: 'шт.', code: p.guide }]
+          reference: order, destination: g.item || 'Гайд «' + g.title + '»',
+          basketOrder: [{ name: g.item || 'PDF-гайд «' + g.title + '»', qty: 1, sum: amount, total: amount, unit: 'шт.', code: p.guide }]
         },
         redirectUrl: g.returnUrl + '?order=' + order,
         webHookUrl: WEBAPP_URL + '?mono=1',
@@ -243,9 +259,29 @@ function monoWebhook(e) {
 }
 
 // Сторінка «Дякую» питає, чи пройшла оплата (і заодно добиває лист, якщо повідомлення від mono загубилося).
+// Для майстеркласу після оплати віддає ще й матеріали (відео + PDF): номер замовлення працює як ключ доступу.
 function checkOrder(order) {
   if (!/^cc-[0-9a-f]{16}$/.test(String(order || ''))) return { status: 'unknown' };
-  return { status: settle('order', order) };
+  var res = { status: settle('order', order) };
+  if (res.status === 'success') {
+    var sheet = getOrdersSheet();
+    var rowNo = findOrderRow(sheet, OC.order, order);
+    var g = rowNo ? PAID_GUIDES[sheet.getRange(rowNo, OC.guide).getValue()] : null;
+    if (g && g.files) res.materials = materials(g);
+  }
+  return res;
+}
+
+function materials(g) {
+  return {
+    title: g.item || g.title,
+    video: g.video || '',
+    files: g.files.map(function (f) {
+      return { title: f.title, about: f.about || '',
+        view: 'https://drive.google.com/file/d/' + f.id + '/view',
+        download: 'https://drive.google.com/uc?export=download&id=' + f.id };
+    })
+  };
 }
 
 // Знаходить замовлення, перепитує статус у mono, оновлює рядок і один раз надсилає гайд.
@@ -274,7 +310,7 @@ function settle(by, id) {
       if (!paidOk) { sheet.getRange(rowNo, OC.mailed).setValue('ні: сума не збігається, перевірте вручну'); return 'processing'; }
       sheet.getRange(rowNo, OC.paid).setValue(new Date());
       try {
-        sendPaidGuide(row[OC.email - 1], safeName(row[OC.name - 1]), g);
+        sendPaidGuide(row[OC.email - 1], safeName(row[OC.name - 1]), g, row[OC.order - 1]);
         sheet.getRange(rowNo, OC.mailed).setValue('так');
       } catch (err) {
         sheet.getRange(rowNo, OC.mailed).setValue('помилка: ' + err.message);
@@ -300,7 +336,8 @@ function findOrderRow(sheet, col, id) {
   return 0;
 }
 
-function sendPaidGuide(email, name, g) {
+function sendPaidGuide(email, name, g, order) {
+  if (g.files) return sendCourseAccess(email, name, g, order);
   var hi = name ? 'Привіт, ' + name + '!' : 'Привіт!';
   var pdf = DriveApp.getFileById(g.fileId).getBlob().setName(g.filename);
   var html =
@@ -316,6 +353,52 @@ function sendPaidGuide(email, name, g) {
   if (REPLY_TO) opts.replyTo = REPLY_TO;
   MailApp.sendEmail(email, g.subject,
     hi + '\n\nДякуємо за покупку! Гайд «' + g.title + '» у вкладенні.\n\nАлекс, Content Chameleon', opts);
+}
+
+// Лист з доступом до майстеркласу: кнопка на сторінку доступу, відео і всі PDF посиланнями (у вкладення не влазять).
+function sendCourseAccess(email, name, g, order) {
+  var hi = name ? 'Привіт, ' + name + '!' : 'Привіт!';
+  var m = materials(g);
+  var page = g.returnUrl + '?order=' + order;
+  var btn = 'display:inline-block;background:#4F9D5F;color:#0E0F11;padding:12px 22px;border-radius:3px;text-decoration:none;font-weight:bold';
+  var html =
+    '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#1a1a1a;max-width:560px">' +
+    '<p>' + hi + '</p>' +
+    '<p>Дякуємо за покупку! Ось ваш доступ до майстеркласу «' + g.title + '». Усе зібрали на одній сторінці: відео і матеріали.</p>' +
+    '<p><a href="' + page + '" style="' + btn + '">Відкрити майстерклас</a></p>' +
+    '<p style="margin-top:24px"><b>Відео:</b> <a href="https://youtu.be/' + m.video + '">дивитися на YouTube</a></p>' +
+    '<p style="margin-bottom:4px"><b>Матеріали (PDF):</b></p><ul style="padding-left:20px;margin-top:0">' +
+    m.files.map(function (f) {
+      return '<li style="margin-bottom:6px"><a href="' + f.download + '">' + f.title + '</a>' +
+        (f.about ? '<br><span style="color:#666;font-size:14px">' + f.about + '</span>' : '') + '</li>';
+    }).join('') + '</ul>' +
+    '<p>Збережіть цей лист: посилання постійні. Будь ласка, не пересилайте їх іншим, це навчання за гроші й праця Євгена.</p>' +
+    '<p>Якщо щось не відкривається або є питання до Євгена, просто відповідайте на цей лист.</p>' +
+    '<p>Алекс, Content Chameleon<br><a href="' + SITE + '">content-chameleon.com</a></p>' +
+    '</div>';
+  var text = hi + '\n\nДякуємо за покупку! Майстерклас «' + g.title + '»:\n' + page +
+    '\n\nВідео: https://youtu.be/' + m.video + '\n' +
+    m.files.map(function (f) { return f.title + ': ' + f.download; }).join('\n') +
+    '\n\nАлекс, Content Chameleon';
+  var opts = { name: SENDER_NAME, htmlBody: html };
+  if (REPLY_TO) opts.replyTo = REPLY_TO;
+  MailApp.sendEmail(email, g.subject, text, opts);
+}
+
+// Видати доступ вручну (оплатили напряму, не через сайт). Впишіть пошту й ім'я, натисніть Run.
+// Створює рядок у «Оплати» (invoiceId = manual) і надсилає той самий лист, що й після оплати на сайті.
+function grantManual() {
+  var EMAIL = '';
+  var NAME = '';
+  var GUIDE = 'interviews-masterclass';
+  var g = PAID_GUIDES[GUIDE];
+  if (!EMAIL || !g) throw new Error('Впишіть EMAIL і перевірте GUIDE');
+  var order = 'cc-' + Utilities.getUuid().replace(/-/g, '').slice(0, 16);
+  var sheet = getOrdersSheet();
+  sheet.appendRow([new Date(), 'manual', order, EMAIL.trim().toLowerCase(), NAME, GUIDE, g.price, 'manual', new Date(), '', 'manual', '', '']);
+  sendPaidGuide(EMAIL.trim(), safeName(NAME), g, order);
+  sheet.getRange(sheet.getLastRow(), OC.mailed).setValue('так');
+  console.log('Надіслано на ' + EMAIL + ', сторінка доступу: ' + g.returnUrl + '?order=' + order);
 }
 
 function getOrdersSheet() {
@@ -352,6 +435,11 @@ function testPaidSetup() {
   console.log('mono: ' + res.getResponseCode() + ' ' + res.getContentText());
   if (res.getResponseCode() !== 200) throw new Error('mono не прийняв токен');
   sendPaidGuide(Session.getActiveUser().getEmail(), 'Тест', PAID_GUIDES['algorytmy-2026-11']);
+}
+
+// Надсилає вам лист з доступом до майстеркласу, як його отримає покупець (сторінка доступу з ?order=test не відкриється).
+function testCourseMail() {
+  sendPaidGuide(Session.getActiveUser().getEmail(), 'Тест', PAID_GUIDES['interviews-masterclass'], 'test');
 }
 
 function getSheet() {

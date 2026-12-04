@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <!-- Google Analytics 4: runs only on the production domain, not on the GitHub Pages test copy -->
+  <script>
+    if (/(^|\.)content-chameleon\.com$/.test(location.hostname)) {
+      var gaScript = document.createElement('script');
+      gaScript.async = true;
+      gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-2GRVBJKWJ1';
+      document.head.appendChild(gaScript);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      gtag('js', new Date());
+      gtag('config', 'G-2GRVBJKWJ1');
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Masterclass access page (monobank redirectUrl + link in the access email): never indexed.
+       data-keep-noindex stops the deploy from stripping it. The video and PDF links are not in this file:
+       the Apps Script hands them over only for a paid order (?order=cc-...). -->
+  <meta name="robots" content="noindex, nofollow" data-keep-noindex>
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Майстерклас «Інтерв’ю з експертом» — Content Chameleon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Roboto+Flex:opsz,wght@8..144,300;8..144,400;8..144,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="../images/favicon-32.png">
+
+  <script>
+    /* Same Apps Script web app as on interviews.html. It checks the order with monobank and returns the materials. */
+    window.COURSE = {
+      endpoint: 'https://script.google.com/macros/s/AKfycbxWREKi2mLVj7D6MZSeQy48rY-PU1rmybeBSJrPEPlAGqSI0JMP1oFNOEpBChvS-FM/exec',
+      id: 'interviews-masterclass',
+      price: 4506
+    };
+  </script>
+
+  <style>
+    .ac-top { border-bottom: 1px solid var(--border); }
+    .ac-top-inner { max-width: var(--max-w); margin: 0 auto; padding: 18px var(--side-pad); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .ac-top img { width: 132px; height: auto; }
+    .ac-top a.ac-back { font-size: 14px; color: var(--text-secondary); }
+    .ac { max-width: 980px; margin: 0 auto; padding: clamp(40px, 7vw, 96px) var(--side-pad); min-height: 60vh; }
+    .ac h1 { font-size: clamp(32px, 5vw, 56px); line-height: 1.02; margin-bottom: 20px; }
+    .ac-lead { font-size: 17px; color: var(--text-secondary); max-width: 640px; }
+    .ac-lead + .ac-lead { margin-top: 12px; }
+    .ac b { color: var(--text); }
+    .ac-state { display: none; }
+    .ac-state.on { display: block; }
+    .ac-state .btn { margin-top: 28px; }
+    .ac-spin { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--green); border-radius: 50%; animation: acspin .8s linear infinite; vertical-align: -3px; margin-right: 10px; }
+    @keyframes acspin { to { transform: rotate(360deg); } }
+
+    .ac-eyebrow { font-family: var(--font-display); font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green); margin-bottom: 14px; display: block; }
+    .ac-video { position: relative; aspect-ratio: 16 / 9; margin: clamp(28px, 4vw, 44px) 0 0; background: #000; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+    .ac-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+    .ac-video-alt { font-size: 14px; color: var(--text-secondary); margin-top: 10px; }
+    .ac-video-alt a { color: var(--text-secondary); text-decoration: underline; }
+
+    .ac-h2 { font-size: clamp(24px, 3vw, 32px); margin: clamp(48px, 6vw, 72px) 0 20px; }
+    .ac-files { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .ac-file { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 24px; display: flex; flex-direction: column; }
+    .ac-file-num { font-family: var(--font-display); font-size: 12px; font-weight: 600; color: var(--green); letter-spacing: 0.1em; }
+    .ac-file h3 { font-size: 19px; margin: 10px 0 8px; }
+    .ac-file p { font-size: 14px; color: var(--text-secondary); flex: 1; }
+    .ac-file .btn { margin-top: 20px; width: 100%; justify-content: center; }
+    .ac-file-view { display: block; text-align: center; margin-top: 10px; font-size: 13px; color: var(--text-secondary); text-decoration: underline; }
+    .ac-foot { margin-top: clamp(48px, 6vw, 72px); padding-top: 24px; border-top: 1px solid var(--border); font-size: 15px; color: var(--text-secondary); }
+    .ac-foot p + p { margin-top: 10px; }
+    .ac-foot a { color: var(--green); font-weight: 600; }
+    @media (max-width: 760px) { .ac-files { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<header class="ac-top">
+  <div class="ac-top-inner">
+    <a href="../index.html"><img src="../images/logo.png" alt="Content Chameleon" width="140" height="38"></a>
+    <a class="ac-back" href="interviews.html">Про майстерклас</a>
+  </div>
+</header>
+
+<main class="ac" aria-live="polite">
+  <div class="ac-state on" id="acWait">
+    <h1>Перевіряємо оплату</h1>
+    <p class="ac-lead"><span class="ac-spin" aria-hidden="true"></span>Кілька секунд, питаємо в monobank.</p>
+  </div>
+
+  <div class="ac-state" id="acOk">
+    <span class="ac-eyebrow">Майстерклас · Веде Євген Гайдученко</span>
+    <h1>Дякуємо! Ось ваш майстерклас</h1>
+    <p class="ac-lead">Тут відео і всі матеріали. Те саме ми надіслали листом від <b>Content Chameleon</b>, тож до цієї сторінки можна повернутися будь-коли. Не бачите листа? Загляньте в «Промоакції» або «Спам».</p>
+
+    <div class="ac-video" id="acVideo"></div>
+    <p class="ac-video-alt">Відео не відтворюється? <a id="acVideoLink" href="#" target="_blank" rel="noopener">Відкрити на YouTube</a></p>
+
+    <h2 class="ac-h2">Матеріали</h2>
+    <div class="ac-files" id="acFiles"></div>
+
+    <div class="ac-foot">
+      <p>Будь ласка, не пересилайте посилання іншим: це навчання за гроші й праця Євгена.</p>
+      <p>Питання до Євгена або щось не відкривається? Відповідайте на лист з доступом або пишіть на <a href="mailto:alex@content-chameleon.com">alex@content-chameleon.com</a>.</p>
+      <p>Далі: як з матеріалу інтервʼю зробити пост, який дочитують. <a href="storytelling.html">Курс «Сторітел та хуки» →</a></p>
+    </div>
+  </div>
+
+  <div class="ac-state" id="acSlow">
+    <h1>Оплата ще обробляється</h1>
+    <p class="ac-lead">Так буває: банк іноді підтверджує платіж за кілька хвилин. Щойно monobank його підтвердить, доступ до майстеркласу прийде на пошту, вказану при оплаті. Нічого більше робити не треба.</p>
+    <p class="ac-lead">Можна також оновити цю сторінку за кілька хвилин. Якщо за пів години листа немає, напишіть нам на <a href="mailto:alex@content-chameleon.com">alex@content-chameleon.com</a>, і ми розберемося.</p>
+  </div>
+
+  <div class="ac-state" id="acFail">
+    <h1>Оплата не пройшла</h1>
+    <p class="ac-lead">Гроші не списано. Спробуйте ще раз, іншою карткою або через Apple Pay / Google Pay.</p>
+    <a class="btn btn-primary" href="interviews.html#price">Повернутися до майстеркласу →</a>
+  </div>
+</main>
+
+<script>
+(function () {
+  var cfg = window.COURSE || {};
+  var order = new URLSearchParams(location.search).get('order') || '';
+  var tries = 0;
+
+  function show(id) {
+    ['acWait', 'acOk', 'acSlow', 'acFail'].forEach(function (s) {
+      document.getElementById(s).classList.toggle('on', s === id);
+    });
+  }
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+
+  function safeUrl(u) { return /^https:\/\/(drive\.google\.com|docs\.google\.com)\//.test(u || '') ? u : ''; }
+
+  var rendered = false;
+  function render(m) {
+    if (rendered) return;
+    rendered = true;
+    var vid = /^[\w-]{6,20}$/.test(m.video || '') ? m.video : '';
+    if (vid) {
+      var f = document.createElement('iframe');
+      f.src = 'https://www.youtube-nocookie.com/embed/' + vid + '?rel=0&modestbranding=1';
+      f.title = m.title || 'Майстерклас';
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      f.allowFullscreen = true;
+      document.getElementById('acVideo').appendChild(f);
+      document.getElementById('acVideoLink').href = 'https://youtu.be/' + vid;
+    }
+    var box = document.getElementById('acFiles');
+    (m.files || []).forEach(function (file, i) {
+      var dl = safeUrl(file.download), view = safeUrl(file.view);
+      if (!dl) return;
+      var card = el('div', 'ac-file');
+      card.appendChild(el('span', 'ac-file-num', 'PDF · ' + String(i + 1).padStart(2, '0')));
+      card.appendChild(el('h3', '', file.title));
+      card.appendChild(el('p', '', file.about || ''));
+      var a = el('a', 'btn btn-primary', 'Завантажити PDF');
+      a.href = dl; a.rel = 'noopener';
+      card.appendChild(a);
+      if (view) {
+        var v = el('a', 'ac-file-view', 'Переглянути в браузері');
+        v.href = view; v.target = '_blank'; v.rel = 'noopener';
+        card.appendChild(v);
+      }
+      box.appendChild(card);
+    });
+  }
+
+  if (!/^cc-[0-9a-f]{16}$/.test(order) || !cfg.endpoint) { show('acSlow'); return; }
+
+  function check() {
+    tries++;
+    fetch(cfg.endpoint, { method: 'POST', body: new URLSearchParams({ action: 'check', order: order }) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        var st = res && res.status;
+        if (st === 'success' && res.materials) {
+          render(res.materials);
+          show('acOk');
+          // Once per order, even if the page is reloaded or opened from the email
+          var key = 'cc_paid_' + order;
+          if (window.gtag && !localStorage.getItem(key)) {
+            gtag('event', 'purchase', { transaction_id: order, currency: 'UAH', value: cfg.price,
+              items: [{ item_id: cfg.id, item_name: 'Майстерклас «Інтервʼю з експертом»', price: cfg.price, quantity: 1 }] });
+            try { localStorage.setItem(key, '1'); } catch (e) {}
+          }
+        } else if (st === 'failure') {
+          show('acFail');
+        } else if (tries < 10) {
+          setTimeout(check, 4000);
+        } else {
+          show('acSlow');
+        }
+      })
+      .catch(function () { if (tries < 10) setTimeout(check, 4000); else show('acSlow'); });
+  }
+  check();
+})();
+</script>
+</body>
+</html>

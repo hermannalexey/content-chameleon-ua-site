@@ -40,6 +40,34 @@
   <link rel="icon" href="../favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="../images/favicon-32.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+  <script>
+    /* Payment: the Apps Script web app creates a monobank invoice (same one as for the paid guide).
+       The real price is PAID_GUIDES['interviews-masterclass'].price in _setup/guide-leads/Code.gs; this one is for display. */
+    window.COURSE = {
+      endpoint: 'https://script.google.com/macros/s/AKfycbxWREKi2mLVj7D6MZSeQy48rY-PU1rmybeBSJrPEPlAGqSI0JMP1oFNOEpBChvS-FM/exec',
+      id: 'interviews-masterclass',
+      price: 4506
+    };
+  </script>
+  <style>
+    .cr-buy { background: #0E0F11; color: var(--text); border-radius: 4px; padding: clamp(24px, 3vw, 36px); }
+    .cr-buy h3 { color: var(--text) !important; font-size: 22px; margin-bottom: 8px; }
+    .cr-buy p { color: var(--text-secondary) !important; }
+    .cr-buy-intro { font-size: 15px; margin-bottom: 22px; }
+    .cr-buy-field { display: block; margin-bottom: 14px; }
+    .cr-buy-field span { display: block; font-family: var(--font-display); font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-secondary); margin-bottom: 6px; }
+    .cr-buy-field input { width: 100%; font: inherit; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 3px; padding: 13px 14px; outline: none; transition: border-color .15s; }
+    .cr-buy-field input:focus { border-color: var(--green); }
+    .cr-buy-field input[aria-invalid="true"] { border-color: #C2554B; }
+    .cr-buy-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .cr-buy .btn { width: 100%; justify-content: center; margin-top: 6px; padding: 16px 24px; font-size: 14px; }
+    .cr-buy .btn[disabled] { opacity: .6; cursor: progress; }
+    .cr-buy-error { font-size: 14px; color: #E07A70 !important; margin-top: 12px; display: none; }
+    .cr-buy-note { font-size: 12.5px; line-height: 1.55; margin-top: 14px; }
+    .cr-buy-note a { color: var(--text) !important; text-decoration: underline; }
+    .cr-price-num small { font-size: 0.4em; margin-left: 0.15em; }
+    #price .hp-agenda { margin-top: 32px; }
+  </style>
   <script type="application/ld+json" id="cc-schema">
 {
   "@context": "https://schema.org",
@@ -55,8 +83,8 @@
       },
       "offers": {
         "@type": "Offer",
-        "price": "500",
-        "priceCurrency": "USD",
+        "price": "4506",
+        "priceCurrency": "UAH",
         "category": "Paid",
         "url": "https://www.content-chameleon.com/courses/interviews.html#price"
       },
@@ -225,10 +253,10 @@
             <span>Відео-майстерклас</span>
             <span>Українською</span>
             <span>7 розділів</span>
-            <span class="cr-meta-price">$500</span>
+            <span class="cr-meta-price">4 506 грн</span>
           </div>
           <div class="cta-row">
-            <a href="#price" class="btn btn-primary" data-enroll>Записатися на майстерклас →</a>
+            <a href="#price" class="btn btn-primary" data-buy>Купити майстерклас →</a>
             <a href="#program" class="btn btn-ghost">Програма майстеркласу</a>
           </div>
         </div>
@@ -422,18 +450,31 @@
         <div>
           <span class="eyebrow">— Вартість</span>
           <h2 class="hp-h2">Інтерв’ю з експертом</h2>
-          <div class="cr-price-num">$500</div>
-          <div class="cta-row">
-            <a href="mailto:alex@content-chameleon.com?subject=%D0%9C%D0%B0%D0%B9%D1%81%D1%82%D0%B5%D1%80%D0%BA%D0%BB%D0%B0%D1%81%20%C2%AB%D0%86%D0%BD%D1%82%D0%B5%D1%80%D0%B2%CA%BC%D1%8E%20%D0%B7%20%D0%B5%D0%BA%D1%81%D0%BF%D0%B5%D1%80%D1%82%D0%BE%D0%BC%C2%BB" class="btn hp-btn-dark" data-enroll>Записатися на майстерклас →</a>
+          <div class="cr-price-num">4 506<small>грн</small></div>
+          <div class="hp-agenda">
+            <div class="hp-fit-label">У вартість входить</div>
+            <div class="hp-agenda-item"><span>01</span>Відео-майстерклас: сім розділів від головного принципу до ведення розмови</div>
+            <div class="hp-agenda-item"><span>02</span>Шпаргалка-карта інтервʼю</div>
+            <div class="hp-agenda-item"><span>03</span>Банк питань для інтервʼю: 600+ питань і уточнень</div>
+            <div class="hp-agenda-item"><span>04</span>Слайди майстеркласу з усіма схемами й прикладами</div>
           </div>
-          <p class="hp-book-alt">Питання про майстерклас — на <a href="mailto:alex@content-chameleon.com">alex@content-chameleon.com</a></p>
         </div>
-        <div class="hp-agenda">
-          <div class="hp-fit-label">У вартість входить</div>
-          <div class="hp-agenda-item"><span>01</span>Відео-майстерклас: сім розділів від головного принципу до ведення розмови</div>
-          <div class="hp-agenda-item"><span>02</span>Шпаргалка-карта інтервʼю</div>
-          <div class="hp-agenda-item"><span>03</span>Банк follow-up питань і фреймворки з прикладами</div>
-        </div>
+        <form class="cr-buy" id="buyForm" novalidate>
+          <h3>Купити майстерклас</h3>
+          <p class="cr-buy-intro">Оплата карткою, Apple Pay або Google Pay через monobank. Одразу після оплати відкриється сторінка з відео і матеріалами, а доступ прийде на пошту.</p>
+          <label class="cr-buy-field">
+            <span>Пошта</span>
+            <input type="email" name="email" id="buyEmail" autocomplete="email" inputmode="email" placeholder="you@company.com" required>
+          </label>
+          <label class="cr-buy-field">
+            <span>Ім'я (необов'язково)</span>
+            <input type="text" name="name" autocomplete="given-name" placeholder="Як до вас звертатися">
+          </label>
+          <label class="cr-buy-hp" aria-hidden="true">Не заповнюйте <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+          <button type="submit" class="btn btn-primary" id="buyBtn">Купити за 4 506 грн →</button>
+          <p class="cr-buy-error" id="buyError" role="alert"></p>
+          <p class="cr-buy-note">На цю пошту прийде доступ до майстеркласу; також ми можемо писати вам про LinkedIn і продажі, відписатися можна будь-коли. Питання — на <a href="mailto:alex@content-chameleon.com">alex@content-chameleon.com</a></p>
+        </form>
       </div>
     </div>
   </section>
@@ -444,6 +485,14 @@
       <span class="eyebrow">— Питання</span>
       <h2 class="hp-h2">Питання й відповіді</h2>
       <div class="faq-list hp-faq">
+        <div class="faq-item">
+          <details>
+            <summary class="faq-question">Як я отримаю майстерклас? <span class="faq-icon">+</span></summary>
+            <div class="faq-answer">
+              <p>Одразу після оплати відкриється сторінка з відео і кнопками «Завантажити PDF». Той самий доступ прийде листом на пошту, тож до матеріалів можна повернутися будь-коли.</p>
+            </div>
+          </details>
+        </div>
         <div class="faq-item">
           <details>
             <summary class="faq-question">Я ніколи не брав інтервʼю. Мені підійде? <span class="faq-icon">+</span></summary>
@@ -495,8 +544,8 @@
 </main>
 
 <div class="cr-sticky" id="crSticky">
-  <b>$500</b>
-  <a href="#price" class="btn btn-primary" data-enroll>Записатися →</a>
+  <b>4 506 грн</b>
+  <a href="#price" class="btn btn-primary" data-buy>Купити →</a>
 </div>
 
 <div id="site-footer"><!-- rendered from js/main.js by _setup/render-chrome.py -->
@@ -554,14 +603,57 @@
 </div>
 <script src="../js/main.js"></script>
 <script>
-  // Course page on SendPulse. Paste the link here when it exists:
-  // every "Записатися" button will open it in a new tab.
-  var ENROLL_URL = '';
-  if (ENROLL_URL) {
-    document.querySelectorAll('[data-enroll]').forEach(function (a) {
-      a.href = ENROLL_URL; a.target = '_blank'; a.rel = 'noopener';
+  // Buy: the Apps Script creates a monobank invoice and answers with its payment page.
+  // After payment mono returns the buyer to interviews-dostup.html?order=..., which shows the video and the PDFs.
+  (function () {
+    var cfg = window.COURSE || {};
+    var form = document.getElementById('buyForm');
+    var email = document.getElementById('buyEmail');
+    var btn = document.getElementById('buyBtn');
+    var err = document.getElementById('buyError');
+    var BTN_TEXT = btn.textContent;
+    var qs = new URLSearchParams(location.search);
+    var utm = {};
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) { utm[k] = qs.get(k) || ''; });
+    var MESSAGES = {
+      email: 'Схоже, в пошті помилка. Перевірте, будь ласка.',
+      closed: 'Оплата на сайті тимчасово не працює. Напишіть нам на alex@content-chameleon.com, і ми все оформимо.',
+      busy: 'Забагато замовлень за годину. Спробуйте трохи пізніше.'
+    };
+    function fail(msg) { err.textContent = msg; err.style.display = 'block'; btn.disabled = false; btn.textContent = BTN_TEXT; }
+
+    document.querySelectorAll('[data-buy]').forEach(function (a) {
+      a.addEventListener('click', function () { setTimeout(function () { email.focus({ preventScroll: true }); }, 500); });
     });
-  }
+
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      err.style.display = 'none';
+      var addr = email.value.trim().toLowerCase();
+      var ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(addr);
+      email.setAttribute('aria-invalid', ok ? 'false' : 'true');
+      if (!ok) { fail(MESSAGES.email); email.focus(); return; }
+      if (form.website.value || !cfg.endpoint) return;
+      btn.disabled = true;
+      btn.textContent = 'Створюємо рахунок…';
+      fetch(cfg.endpoint, { method: 'POST', body: new URLSearchParams({
+        action: 'buy', guide: cfg.id, email: addr, name: form.name.value.trim(),
+        utm_source: utm.utm_source, utm_medium: utm.utm_medium, utm_campaign: utm.utm_campaign, utm_content: utm.utm_content,
+        referrer: document.referrer || ''
+      }) })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (!res || !res.pageUrl || !/^https:\/\//.test(res.pageUrl)) {
+            fail(MESSAGES[res && res.error] || 'Не вийшло створити оплату. Спробуйте ще раз за хвилину.');
+            return;
+          }
+          if (window.gtag) gtag('event', 'begin_checkout', { currency: 'UAH', value: cfg.price,
+            items: [{ item_id: cfg.id, item_name: 'Майстерклас «Інтервʼю з експертом»', price: cfg.price, quantity: 1 }] });
+          location.href = res.pageUrl;
+        })
+        .catch(function () { fail('Не вийшло зʼєднатися. Перевірте інтернет і спробуйте ще раз.'); });
+    });
+  })();
   // Demo: reveal what the answer has and which follow-ups close the gaps.
   document.getElementById('crGapBtn').addEventListener('click', function () {
     document.getElementById('crGap').classList.add('is-open');
