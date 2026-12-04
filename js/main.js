@@ -37,6 +37,7 @@ const FOOTER = (b) => `
           <a href="${b}systems/">Офери</a>
           <a href="${b}conferences/">Конференції</a>
           <a href="${b}courses/">Навчання</a>
+          <a href="${b}courses/community.html">Спільнота</a>
           <a href="${b}tools/">Інструменти</a>
           <a href="${b}pricing.html">Ціни</a>
           <a href="${b}about.html">Про нас</a>

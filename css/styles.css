@@ -2518,3 +2518,49 @@ a:hover .pg-stack img:nth-child(3), .pg-stack:hover img:nth-child(3) { transform
 .gd-video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 6px; }
 @media (max-width: 900px) { .gd-video-inner { grid-template-columns: 1fr; } }
 .gd-video + .gd-inside { border-top: 1px solid var(--border); }
+
+/* ============================================================
+   COMMUNITY — courses/community.html + teaser on /courses/ (2026-12-04)
+   Reuses the course-landing .cr-* parts; only the extras live here.
+   ============================================================ */
+.cr-hero--solo { display: block; max-width: 920px; }
+.cr-hero--solo .hp-hero-body { max-width: 640px; }
+.cr-hero--solo .cr-note { margin-top: 16px; }
+.cr-cards--4 { grid-template-columns: repeat(4, 1fr); }
+.cr-includes--4 { grid-template-columns: repeat(4, 1fr); }
+.cr-includes a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.cr-includes a:hover { color: var(--cr-accent); }
+.cr-callout { margin-top: var(--hp-gap); max-width: 900px; padding: clamp(16px, 2.6vh, 24px) 24px; border-left: 3px solid var(--cr-bar); background-color: var(--surface); font-size: clamp(16px, 1.5vw, 18px); line-height: 1.6; }
+.cr-team { grid-template-columns: repeat(5, 1fr); margin-top: var(--hp-gap); }
+.cr-team .team-card-bio { font-size: 15px; line-height: 1.55; }
+#price .cr-price-num { margin-top: 0; }
+.cr-final { text-align: center; }
+.cr-final .cta-row { justify-content: center; }
+
+.cm-teaser { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(28px, 4vw, 64px); align-items: center; margin-top: 32px; padding: clamp(24px, 4vh, 44px) clamp(24px, 3.4vw, 48px); background-color: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--teal); border-radius: 4px; }
+.cm-teaser h2 { margin: 8px 0 14px; }
+.cm-teaser p { color: var(--text-secondary); font-size: 17px; line-height: 1.6; max-width: 620px; }
+.cm-teaser .btn { margin-top: 24px; }
+.cm-teaser-vis { display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.cm-faces { display: flex; }
+.cm-faces img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: top; border: 3px solid var(--surface); margin-left: -14px; background-color: var(--border); }
+.cm-faces img:first-child { margin-left: 0; }
+.cm-teaser-price { font-family: var(--font-display); font-weight: 600; font-size: clamp(56px, 7vw, 96px); line-height: 0.95; letter-spacing: -0.02em; color: #6fb0ba; }
+
+@media (max-width: 1100px) {
+  .cr-team { grid-template-columns: repeat(3, 1fr); }
+  .cr-cards--4, .cr-includes--4 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 900px) {
+  .cr-cards--4, .cr-includes--4 { grid-template-columns: 1fr; }
+  .cr-team { grid-template-columns: 1fr 1fr; }
+  .cm-teaser { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .cr-team { grid-template-columns: 1fr; }
+  .cm-faces img { width: 52px; height: 52px; }
+}
+/* community line on the guide "thank you" screens */
+.gd-done .gd-community, .lp-done .lp-community { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.gd-community a, .lp-community a { color: var(--green); font-weight: 600; white-space: nowrap; }
+.gd-community a:hover, .lp-community a:hover { text-decoration: underline; }
