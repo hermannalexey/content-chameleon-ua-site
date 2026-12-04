@@ -391,14 +391,21 @@ function grantManual() {
   var EMAIL = '';
   var NAME = '';
   var GUIDE = 'interviews-masterclass';
-  var g = PAID_GUIDES[GUIDE];
-  if (!EMAIL || !g) throw new Error('Впишіть EMAIL і перевірте GUIDE');
+  if (!EMAIL) throw new Error('Впишіть EMAIL');
+  grantAccess(EMAIL, NAME, GUIDE, 'manual');
+}
+
+function grantAccess(email, name, guide, kind) {
+  var g = PAID_GUIDES[guide];
+  if (!g) throw new Error('Немає такого продукту: ' + guide);
   var order = 'cc-' + Utilities.getUuid().replace(/-/g, '').slice(0, 16);
   var sheet = getOrdersSheet();
-  sheet.appendRow([new Date(), 'manual', order, EMAIL.trim().toLowerCase(), NAME, GUIDE, g.price, 'manual', new Date(), '', 'manual', '', '']);
-  sendPaidGuide(EMAIL.trim(), safeName(NAME), g, order);
-  sheet.getRange(sheet.getLastRow(), OC.mailed).setValue('так');
-  console.log('Надіслано на ' + EMAIL + ', сторінка доступу: ' + g.returnUrl + '?order=' + order);
+  sheet.appendRow([new Date(), kind, order, String(email).trim().toLowerCase(), name, guide, kind === 'test' ? 0 : g.price, kind,
+    new Date(), '', kind, '', '']);
+  var row = sheet.getLastRow();
+  sendPaidGuide(String(email).trim(), safeName(name), g, order);
+  sheet.getRange(row, OC.mailed).setValue('так');
+  console.log('Надіслано на ' + email + ', сторінка доступу: ' + (g.returnUrl + '?order=' + order));
 }
 
 function getOrdersSheet() {
@@ -437,9 +444,10 @@ function testPaidSetup() {
   sendPaidGuide(Session.getActiveUser().getEmail(), 'Тест', PAID_GUIDES['algorytmy-2026-11']);
 }
 
-// Надсилає вам лист з доступом до майстеркласу, як його отримає покупець (сторінка доступу з ?order=test не відкриється).
+// Надсилає вам справжній лист з доступом до майстеркласу, як його отримає покупець (з робочою кнопкою).
+// У «Оплати» з'явиться рядок «test» із сумою 0.
 function testCourseMail() {
-  sendPaidGuide(Session.getActiveUser().getEmail(), 'Тест', PAID_GUIDES['interviews-masterclass'], 'test');
+  grantAccess(Session.getActiveUser().getEmail(), 'Тест', 'interviews-masterclass', 'test');
 }
 
 function getSheet() {
