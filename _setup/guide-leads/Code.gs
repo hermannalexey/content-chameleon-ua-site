@@ -59,6 +59,10 @@ var PAID_GUIDES = {
     returnUrl: SITE + 'algorytmy/dyakuyu.html'
   }
 };
+// Перші відео в Instagram обіцяли гайд 18+ безкоштовно: для відвідувачів з Instagram (utm_source або referrer)
+// він лишається безкоштовним до цієї дати (не включно). Після неї — тільки за оплату.
+var INSTAGRAM_FREE_GUIDE = 'algorytmy-2026-11';
+var INSTAGRAM_FREE_UNTIL = '2027-01-01';
 // Адреса цього web app (/exec). Сюди mono шле повідомлення про оплату.
 var WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbxWREKi2mLVj7D6MZSeQy48rY-PU1rmybeBSJrPEPlAGqSI0JMP1oFNOEpBChvS-FM/exec';
 // Токен mono НЕ пишемо в код: Project Settings → Script Properties → MONO_TOKEN = X-Token з кабінету еквайрингу
@@ -98,6 +102,7 @@ function freeLead(p) {
   if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return out('bad email');
   // Бот: заповнив приховане поле або прийшов не з нашої форми. Відповідаємо «ok», щоб не підказувати.
   var guide = GUIDES.hasOwnProperty(p.guide) ? GUIDES[p.guide] : null;
+  if (!guide && p.guide === INSTAGRAM_FREE_GUIDE && instagramFree(p)) guide = PAID_GUIDES[INSTAGRAM_FREE_GUIDE];
   if (p.website || !guide) return out('ok');
 
   var lock = LockService.getScriptLock();
@@ -130,6 +135,12 @@ function freeLead(p) {
   return out('ok');
 }
 
+// Людина прийшла з Instagram, а безкоштовний період ще триває
+function instagramFree(p) {
+  if (new Date() >= new Date(INSTAGRAM_FREE_UNTIL + 'T00:00:00+02:00')) return false;
+  return /instagram/i.test(String(p.utm_source || '')) || /(^|\.)instagram\.com/i.test(String(p.referrer || '').split('/')[2] || '');
+}
+
 // Ім'я потрапляє в лист. Дозволяємо тільки літери, пробіли, апостроф і дефіс; якщо є щось інше
 // (посилання, HTML, цифри) — звертаємось без імені, щоб форму не можна було використати для розсилки чужого тексту.
 function safeName(v) {
@@ -160,18 +171,22 @@ function sendGuide(email, name, guide) {
   var html =
     '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#1a1a1a;max-width:560px">' +
     '<p>' + hi + '</p>' +
-    '<p>Тримайте «' + guide.title + '».</p>' +
-    '<p><a href="' + guide.url + '" style="display:inline-block;background:#4F9D5F;color:#0E0F11;padding:12px 22px;' +
-    'border-radius:3px;text-decoration:none;font-weight:bold">Відкрити PDF</a></p>' +
+    (guide.fileId
+      ? '<p>Тримайте «' + guide.title + '». PDF у вкладенні до цього листа.</p>'
+      : '<p>Тримайте «' + guide.title + '».</p>' +
+        '<p><a href="' + guide.url + '" style="display:inline-block;background:#4F9D5F;color:#0E0F11;padding:12px 22px;' +
+        'border-radius:3px;text-decoration:none;font-weight:bold">Відкрити PDF</a></p>') +
     (guide.note ? '<p>' + guide.note + '</p>' : '') +
     '<p>Решта безкоштовних матеріалів: <a href="' + SITE + 'courses/#free">content-chameleon.com/courses</a></p>' +
     '<p>Якщо щось відгукнулося або хочете розібрати свій профіль, просто відповідайте на цей лист.</p>' +
     '<p>Алекс, Content Chameleon<br><a href="' + SITE + '">content-chameleon.com</a></p>' +
     '</div>';
   var opts = { name: SENDER_NAME, htmlBody: html };
+  if (guide.fileId) opts.attachments = [DriveApp.getFileById(guide.fileId).getBlob().setName(guide.filename)];
   if (REPLY_TO) opts.replyTo = REPLY_TO;
   MailApp.sendEmail(email, guide.subject,
-    hi + '\n\nТримайте «' + guide.title + '»: ' + guide.url + '\n\nАлекс, Content Chameleon', opts);
+    hi + '\n\nТримайте «' + guide.title + '»' + (guide.fileId ? ' (PDF у вкладенні)' : ': ' + guide.url) +
+    '\n\nАлекс, Content Chameleon', opts);
 }
 
 // ===== ПЛАТНІ ГАЙДИ (monobank) =====

@@ -45,10 +45,13 @@
     /* ===== SETTINGS =====
        endpoint: the Google Apps Script web app URL (ends with /exec). See _setup/guide-leads/README.md
        price:    shown on the button only. The amount actually charged is `price` in PAID_GUIDES in Code.gs: keep both equal.
+       instagramFreeUntil: visitors from Instagram (utm_source or referrer) get the guide free until this date, because the
+                 first Instagram videos promised it free. Same date as INSTAGRAM_FREE_UNTIL in Code.gs.
        The PDF is not on the site: the script emails it as an attachment after monobank confirms the payment. */
     window.GUIDE = {
       endpoint: 'https://script.google.com/macros/s/AKfycbxWREKi2mLVj7D6MZSeQy48rY-PU1rmybeBSJrPEPlAGqSI0JMP1oFNOEpBChvS-FM/exec',
-      price: 299
+      price: 299,
+      instagramFreeUntil: '2027-01-01'
     };
   </script>
 
@@ -80,6 +83,12 @@
     .lp-warn { margin-top: 18px; padding: 12px 14px; border: 1px dashed #C2554B; border-radius: 3px; font-size: 13px; line-height: 1.5; color: #E07A70; display: none; }
 
     .lp-price { font-family: var(--font-display); font-size: 34px; font-weight: 500; color: var(--text); margin: 4px 0 18px; }
+    .lp-done { display: none; }
+    .lp-done h2 { color: var(--green); }
+    .lp-done p { font-size: 15px; color: var(--text-secondary); }
+    .lp-done p + p { margin-top: 12px; }
+    .is-done .lp-form { display: none; }
+    .is-done .lp-done { display: block; }
     .lp-price small { font-size: 14px; color: var(--text-secondary); font-weight: 400; margin-left: 6px; }
 
     .lp-inside { border-top: 1px solid var(--border); }
@@ -133,9 +142,9 @@
 
     <div class="lp-card" id="lpCard">
       <form class="lp-form" id="lpForm" novalidate>
-        <h2>Купити гайд</h2>
+        <h2 id="lpTitle">Купити гайд</h2>
         <p class="lp-price" id="lpPrice" hidden></p>
-        <p class="lp-intro">PDF на 14 сторінок. Оплата карткою, Apple Pay або Google Pay через monobank. Одразу після оплати гайд прийде на пошту.</p>
+        <p class="lp-intro" id="lpIntro">PDF на 14 сторінок. Оплата карткою, Apple Pay або Google Pay через monobank. Одразу після оплати гайд прийде на пошту.</p>
         <label class="lp-field">
           <span>Пошта</span>
           <input type="email" name="email" id="lpEmail" autocomplete="email" inputmode="email" placeholder="you@company.com" required>
@@ -150,6 +159,13 @@
         <p class="lp-consent">Гайд 18+: всередині матюки. Пошта потрібна, щоб надіслати PDF; також ми можемо писати вам про LinkedIn і продажі. Без спаму, відписатися можна будь-коли.</p>
         <div class="lp-warn" id="lpWarn">Продаж ще не відкрито: вкажіть ціну в <code>window.GUIDE.price</code> на сторінці і в <code>PAID_GUIDES</code> у скрипті.</div>
       </form>
+
+      <div class="lp-done" aria-live="polite">
+        <h2>Гайд летить на пошту</h2>
+        <p>PDF у вкладенні до листа на <b id="lpDoneEmail"></b>. Не бачите листа за кілька хвилин? Загляньте в «Промоакції» або «Спам».</p>
+        <p>Якщо вам менше 18 або алергія на матюки, закрийте документ і зробіть собі чаю. Ми попереджали.</p>
+        <p class="lp-community">Хочете розібратися з LinkedIn ґрунтовно? У нашій спільноті шість блоків від профілю до продажів і команда практиків, $10 на місяць. <a href="../courses/community.html">Що всередині →</a></p>
+      </div>
     </div>
   </section>
 
@@ -197,22 +213,39 @@
   var btn = document.getElementById('lpSubmit');
   var err = document.getElementById('lpError');
   var GUIDE_ID = 'algorytmy-2026-11';
-  var BTN_TEXT = cfg.price ? 'Купити за ' + cfg.price + ' грн →' : 'Перейти до оплати →';
-  var open = !!(cfg.endpoint && cfg.price);
-
-  btn.textContent = BTN_TEXT;
-  if (cfg.price) {
-    var priceEl = document.getElementById('lpPrice');
-    priceEl.innerHTML = cfg.price + ' грн<small>PDF · 14 сторінок</small>';
-    priceEl.hidden = false;
-  }
-  if (!open) { document.getElementById('lpWarn').style.display = 'block'; btn.disabled = true; }
-
   // Where the visitor came from: utm_* in the link (e.g. ?utm_source=tiktok), else the referrer
   var qs = new URLSearchParams(location.search);
   var utm = {};
   ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'].forEach(function (k) { utm[k] = qs.get(k) || ''; });
   if (!utm.utm_source && qs.get('s')) utm.utm_source = qs.get('s');
+
+  // The first Instagram videos promised this guide for free: Instagram visitors still get it free until the cut-off
+  var refHost = (document.referrer.split('/')[2] || '').toLowerCase();
+  var fromInstagram = /instagram/i.test(utm.utm_source) || /(^|\.)instagram\.com$/.test(refHost);
+  try {
+    if (fromInstagram) sessionStorage.setItem('cc_ig', '1');
+    else fromInstagram = sessionStorage.getItem('cc_ig') === '1';
+  } catch (e) {}
+  if (fromInstagram && !utm.utm_source) utm.utm_source = 'instagram';
+  var FREE = fromInstagram && !!cfg.instagramFreeUntil && new Date() < new Date(cfg.instagramFreeUntil + 'T00:00:00+02:00');
+
+  var BTN_TEXT = FREE ? 'Отримати гайд на пошту →' : cfg.price ? 'Купити за ' + cfg.price + ' грн →' : 'Перейти до оплати →';
+  var open = !!(cfg.endpoint && (cfg.price || FREE));
+
+  if (FREE) {
+    document.getElementById('lpTitle').textContent = 'Забрати гайд';
+    document.getElementById('lpIntro').textContent = 'Ви з Instagram, тож для вас гайд безкоштовний, як і обіцяли. Залиште пошту, і PDF прийде листом.';
+    document.querySelector('.lp-badge').textContent = 'Безкоштовно для Instagram · 18+';
+    document.getElementById('lpJump').textContent = 'Забрати гайд →';
+  }
+
+  btn.textContent = BTN_TEXT;
+  if (cfg.price && !FREE) {
+    var priceEl = document.getElementById('lpPrice');
+    priceEl.innerHTML = cfg.price + ' грн<small>PDF · 14 сторінок</small>';
+    priceEl.hidden = false;
+  }
+  if (!open) { document.getElementById('lpWarn').style.display = 'block'; btn.disabled = true; }
 
   // Leftover from the free version, which remembered visitors
   try { localStorage.removeItem('cc_guide_algorytmy_2026_11'); } catch (e) {}
@@ -245,7 +278,7 @@
     if (form.website.value) return; // bot
 
     var data = new URLSearchParams({
-      action: 'buy',
+      action: FREE ? '' : 'buy',
       email: addr,
       name: form.name.value.trim(),
       utm_source: utm.utm_source,
@@ -257,6 +290,20 @@
     });
 
     btn.disabled = true;
+
+    if (FREE) {
+      btn.textContent = 'Секунду…';
+      // Free lead: the script logs it and emails the PDF. Apps Script sends no CORS headers here, so the response is opaque.
+      fetch(cfg.endpoint, { method: 'POST', mode: 'no-cors', body: data, keepalive: true })
+        .then(function () {
+          if (window.gtag) gtag('event', 'generate_lead', { lead_source: 'instagram', guide: GUIDE_ID });
+          document.getElementById('lpDoneEmail').textContent = addr;
+          card.classList.add('is-done');
+        })
+        .catch(function () { fail('Не вийшло відправити. Перевірте інтернет і спробуйте ще раз.'); });
+      return;
+    }
+
     btn.textContent = 'Створюємо рахунок…';
 
     // The script creates a monobank invoice and answers with its payment page
