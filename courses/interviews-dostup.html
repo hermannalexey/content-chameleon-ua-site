@@ -113,6 +113,11 @@
     <p class="ac-lead">Можна також оновити цю сторінку за кілька хвилин. Якщо за пів години листа немає, напишіть нам на <a href="mailto:alex@content-chameleon.com">alex@content-chameleon.com</a>, і ми розберемося.</p>
   </div>
 
+  <div class="ac-state" id="acRevoked">
+    <h1>Доступ вимкнено</h1>
+    <p class="ac-lead">Доступ за цим посиланням вимкнено. Якщо ви купували майстерклас і бачите це повідомлення, напишіть нам на <a href="mailto:alex@content-chameleon.com">alex@content-chameleon.com</a>, і ми все відновимо.</p>
+  </div>
+
   <div class="ac-state" id="acFail">
     <h1>Оплата не пройшла</h1>
     <p class="ac-lead">Гроші не списано. Спробуйте ще раз, іншою карткою або через Apple Pay / Google Pay.</p>
@@ -127,7 +132,7 @@
   var tries = 0;
 
   function show(id) {
-    ['acWait', 'acOk', 'acSlow', 'acFail'].forEach(function (s) {
+    ['acWait', 'acOk', 'acSlow', 'acFail', 'acRevoked'].forEach(function (s) {
       document.getElementById(s).classList.toggle('on', s === id);
     });
   }
@@ -193,6 +198,8 @@
               items: [{ item_id: cfg.id, item_name: 'Майстерклас «Інтервʼю з експертом»', price: cfg.price, quantity: 1 }] });
             try { localStorage.setItem(key, '1'); } catch (e) {}
           }
+        } else if (st === 'revoked') {
+          show('acRevoked');
         } else if (st === 'failure') {
           show('acFail');
         } else if (tries < 10) {

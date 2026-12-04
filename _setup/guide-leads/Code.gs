@@ -98,9 +98,11 @@ var MAX_MAILS_PER_DAY = 80;
 // =========================
 
 var ORDER_HEADERS = ['Створено', 'invoiceId', 'Замовлення', 'Email', "Ім'я", 'Гайд', 'Сума, грн', 'Статус mono',
-  'Оплачено', 'Лист надіслано', 'Джерело (utm_source)', 'utm_campaign', 'Referrer'];
+  'Оплачено', 'Лист надіслано', 'Джерело (utm_source)', 'utm_campaign', 'Referrer', 'Відкрито разів', 'Останнє відкриття'];
 // Номери колонок у «Оплати» (з 1)
-var OC = { invoice: 2, order: 3, email: 4, name: 5, guide: 6, amount: 7, status: 8, paid: 9, mailed: 10 };
+var OC = { invoice: 2, order: 3, email: 4, name: 5, guide: 6, amount: 7, status: 8, paid: 9, mailed: 10, opens: 14, lastOpen: 15 };
+// Щоб вимкнути доступ до майстеркласу (посилання пішло по руках), впишіть це слово в «Лист надіслано» цього замовлення.
+var REVOKED = 'вимкнено';
 
 var HEADERS = ['Дата', 'Email', "Ім'я", 'Джерело (utm_source)', 'utm_medium', 'utm_campaign', 'utm_content',
   'Referrer', 'Гайд', 'Повторно?', 'Лист надіслано', 'Статус у CRM'];
@@ -267,9 +269,29 @@ function checkOrder(order) {
     var sheet = getOrdersSheet();
     var rowNo = findOrderRow(sheet, OC.order, order);
     var g = rowNo ? PAID_GUIDES[sheet.getRange(rowNo, OC.guide).getValue()] : null;
-    if (g && g.files) res.materials = materials(g);
+    if (g && g.files) {
+      res.materials = materials(g);
+      countOpen(sheet, rowNo);
+    }
   }
   return res;
+}
+
+// Лічильник відкриттів сторінки доступу: колонки «Відкрито разів» і «Останнє відкриття» в «Оплати».
+// Багато відкриттів одного замовлення = посилання, схоже, переслали.
+function countOpen(sheet, rowNo) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    if (sheet.getRange(1, OC.opens).getValue() === '') {
+      sheet.getRange(1, OC.opens, 1, 2).setValues([['Відкрито разів', 'Останнє відкриття']]).setFontWeight('bold');
+    }
+    var cell = sheet.getRange(rowNo, OC.opens);
+    cell.setValue((Number(cell.getValue()) || 0) + 1);
+    sheet.getRange(rowNo, OC.lastOpen).setValue(new Date());
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function materials(g) {
@@ -285,7 +307,7 @@ function materials(g) {
 }
 
 // Знаходить замовлення, перепитує статус у mono, оновлює рядок і один раз надсилає гайд.
-// Повертає: success | processing | failure | unknown
+// Повертає: success | processing | failure | revoked | unknown
 function settle(by, id) {
   var lock = LockService.getScriptLock();
   lock.waitLock(25000);
@@ -294,6 +316,7 @@ function settle(by, id) {
     var rowNo = findOrderRow(sheet, by === 'invoice' ? OC.invoice : OC.order, id);
     if (!rowNo) return 'unknown';
     var row = sheet.getRange(rowNo, 1, 1, ORDER_HEADERS.length).getValues()[0];
+    if (row[OC.mailed - 1] === REVOKED) return 'revoked';
     if (row[OC.mailed - 1] === 'так') return 'success';
 
     var res = UrlFetchApp.fetch(MONO_API + 'status?invoiceId=' + encodeURIComponent(row[OC.invoice - 1]), {
@@ -428,7 +451,7 @@ function recheckPending() {
   var rows = sheet.getRange(2, 1, n, ORDER_HEADERS.length).getValues();
   var since = Date.now() - 2 * 24 * 3600 * 1000;
   rows.forEach(function (r) {
-    var done = r[OC.mailed - 1] === 'так' || /^(failure|expired|reversed)$/.test(r[OC.status - 1]);
+    var done = r[OC.mailed - 1] === 'так' || r[OC.mailed - 1] === REVOKED || /^(failure|expired|reversed)$/.test(r[OC.status - 1]);
     if (!done && new Date(r[0]).getTime() > since) settle('invoice', String(r[OC.invoice - 1]));
   });
 }
