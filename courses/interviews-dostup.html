@@ -17,8 +17,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <!-- Masterclass access page (monobank redirectUrl + link in the access email): never indexed.
-       data-keep-noindex stops the deploy from stripping it. The video and PDF links are not in this file:
-       the Apps Script hands them over only for a paid order (?order=cc-...). -->
+       data-keep-noindex stops the deploy from stripping it. The video and PDFs are not in this file:
+       the Apps Script hands them over only for a paid order (?order=cc-...). The PDFs are private on Drive,
+       so the page downloads them through the script (action=file) and saves them from memory. -->
   <meta name="robots" content="noindex, nofollow" data-keep-noindex>
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Майстерклас «Інтерв’ю з експертом» — Content Chameleon</title>
@@ -67,7 +68,9 @@
     .ac-file h3 { font-size: 19px; margin: 10px 0 8px; }
     .ac-file p { font-size: 14px; color: var(--text-secondary); flex: 1; }
     .ac-file .btn { margin-top: 20px; width: 100%; justify-content: center; }
-    .ac-file-view { display: block; text-align: center; margin-top: 10px; font-size: 13px; color: var(--text-secondary); text-decoration: underline; }
+    .ac-file .btn[aria-busy="true"] { opacity: .7; pointer-events: none; }
+    .ac-file-err { font-size: 13px; color: #d9534f; margin-top: 8px; display: none; }
+    .ac-file-view { display: block; background: none; border: 0; width: 100%; cursor: pointer; font-family: inherit; text-align: center; margin-top: 10px; font-size: 13px; color: var(--text-secondary); text-decoration: underline; }
     .ac-foot { margin-top: clamp(48px, 6vw, 72px); padding-top: 24px; border-top: 1px solid var(--border); font-size: 15px; color: var(--text-secondary); }
     .ac-foot p + p { margin-top: 10px; }
     .ac-foot a { color: var(--green); font-weight: 600; }
@@ -144,7 +147,25 @@
     return e;
   }
 
-  function safeUrl(u) { return /^https:\/\/(drive\.google\.com|docs\.google\.com)\//.test(u || '') ? u : ''; }
+  // Asks the script for PDF number i of this order and returns it as a Blob (the file itself stays private on Drive)
+  var cache = {};
+  function getPdf(i) {
+    if (cache[i]) return Promise.resolve(cache[i]);
+    return fetch(cfg.endpoint, { method: 'POST', body: new URLSearchParams({ action: 'file', order: order, i: String(i) }) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.data) throw new Error((res && res.error) || 'file');
+        var bin = atob(res.data), bytes = new Uint8Array(bin.length);
+        for (var k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+        cache[i] = { blob: new Blob([bytes], { type: 'application/pdf' }), name: res.name || 'material.pdf' };
+        return cache[i];
+      });
+  }
+
+  function busy(btn, on, label) {
+    btn.setAttribute('aria-busy', on ? 'true' : 'false');
+    btn.textContent = on ? 'Готуємо файл…' : label;
+  }
 
   var rendered = false;
   function render(m) {
@@ -161,21 +182,44 @@
       document.getElementById('acVideoLink').href = 'https://youtu.be/' + vid;
     }
     var box = document.getElementById('acFiles');
-    (m.files || []).forEach(function (file, i) {
-      var dl = safeUrl(file.download), view = safeUrl(file.view);
-      if (!dl) return;
+    (m.files || []).forEach(function (file, n) {
+      var i = typeof file.i === 'number' ? file.i : n;
       var card = el('div', 'ac-file');
-      card.appendChild(el('span', 'ac-file-num', 'PDF · ' + String(i + 1).padStart(2, '0')));
+      card.appendChild(el('span', 'ac-file-num', 'PDF · ' + String(n + 1).padStart(2, '0')));
       card.appendChild(el('h3', '', file.title));
       card.appendChild(el('p', '', file.about || ''));
-      var a = el('a', 'btn btn-primary', 'Завантажити PDF');
-      a.href = dl; a.rel = 'noopener';
-      card.appendChild(a);
-      if (view) {
-        var v = el('a', 'ac-file-view', 'Переглянути в браузері');
-        v.href = view; v.target = '_blank'; v.rel = 'noopener';
-        card.appendChild(v);
-      }
+      var err = el('p', 'ac-file-err', 'Не вдалося завантажити. Спробуйте ще раз за хвилину.');
+
+      var dl = el('button', 'btn btn-primary', 'Завантажити PDF');
+      dl.type = 'button';
+      dl.addEventListener('click', function () {
+        err.style.display = 'none';
+        busy(dl, true, 'Завантажити PDF');
+        getPdf(i).then(function (f) {
+          var url = URL.createObjectURL(f.blob), a = document.createElement('a');
+          a.href = url; a.download = f.name;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+        }).catch(function () { err.style.display = 'block'; })
+          .then(function () { busy(dl, false, 'Завантажити PDF'); });
+      });
+      card.appendChild(dl);
+
+      var v = el('button', 'ac-file-view', 'Переглянути в браузері');
+      v.type = 'button';
+      v.addEventListener('click', function () {
+        err.style.display = 'none';
+        // Open the tab right away (inside the click), otherwise the browser blocks it as a popup
+        var w = window.open('', '_blank');
+        busy(v, true, 'Переглянути в браузері');
+        getPdf(i).then(function (f) {
+          var url = URL.createObjectURL(f.blob);
+          if (w) w.location.href = url; else location.href = url;
+        }).catch(function () { if (w) w.close(); err.style.display = 'block'; })
+          .then(function () { busy(v, false, 'Переглянути в браузері'); });
+      });
+      card.appendChild(v);
+      card.appendChild(err);
       box.appendChild(card);
     });
   }

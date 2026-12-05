@@ -59,14 +59,16 @@ var PAID_GUIDES = {
     returnUrl: SITE + 'algorytmy/dyakuyu.html'
   },
   // Майстерклас: замість вкладення — сторінка доступу з відео і PDF (файли завеликі для листа).
-  // video: id відео YouTube (доступ «за посиланням»). files: PDF у папці «Майстерклас «Інтерв'ю з експертом» — матеріали»
-  // на Drive, папка відкрита «всім, хто має посилання» (посилання бачить тільки той, хто оплатив).
+  // videoProp: назва Script Property з id відео YouTube (доступ «за посиланням»). Id відео не пишемо в код: репозиторій публічний.
+  // files: PDF у папці «Майстерклас «Інтерв'ю з експертом» — матеріали» на Drive. Папка й файли ПРИВАТНІ (доступ «Обмежено»):
+  // скрипт сам читає файл від вашого імені і віддає його лише за номером оплаченого замовлення (action=file).
+  // Тому id файлів у коді безпечні: без доступу до вашого Drive за ними нічого не відкрити.
   'interviews-masterclass': {
     price: 4506,
     item: "Майстерклас «Інтерв'ю з експертом»",
     title: "Інтерв'ю з експертом: як дістати матеріал для сильного контенту",
     subject: "Ваш доступ до майстеркласу «Інтерв'ю з експертом»",
-    video: 'g5pl0Av9D4Y',
+    videoProp: 'VIDEO_INTERVIEWS',
     files: [
       { title: "Шпаргалка-карта інтерв'ю", about: 'Що перевіряти у відповіді експерта. 10 сторінок', id: '175MlXEddJ-DsLPQr8gMp0pXY-Jp5uST8' },
       { title: "Банк питань для інтерв'ю", about: '600+ питань і уточнень під різні прогалини. 49 сторінок', id: '1UawhQek-cL5guMGRjE0XJmIgdSliSZUN' },
@@ -113,6 +115,7 @@ function doPost(e) {
   if (p.mono === '1') return monoWebhook(e);
   if (p.action === 'buy') return json(createOrder(p));
   if (p.action === 'check') return json(checkOrder(p.order));
+  if (p.action === 'file') return json(orderFile(p.order, p.i));
   return freeLead(p);
 }
 
@@ -297,16 +300,31 @@ function countOpen(sheet, rowNo) {
   }
 }
 
+// Що бачить сторінка доступу: назви файлів і номери, без id на Drive. Самі файли — через orderFile.
 function materials(g) {
   return {
     title: g.item || g.title,
-    video: g.video || '',
-    files: g.files.map(function (f) {
-      return { title: f.title, about: f.about || '',
-        view: 'https://drive.google.com/file/d/' + f.id + '/view',
-        download: 'https://drive.google.com/uc?export=download&id=' + f.id };
-    })
+    video: videoId(g),
+    files: g.files.map(function (f, i) { return { title: f.title, about: f.about || '', i: i }; })
   };
+}
+
+function videoId(g) {
+  return (g.videoProp && PropertiesService.getScriptProperties().getProperty(g.videoProp)) || '';
+}
+
+// Сторінка доступу просить PDF: віддаємо файл (base64) лише для оплаченого й не вимкненого замовлення.
+// Файл на Drive приватний, тож іншого шляху до нього немає.
+function orderFile(order, i) {
+  if (!/^cc-[0-9a-f]{16}$/.test(String(order || ''))) return { error: 'order' };
+  if (settle('order', order) !== 'success') return { error: 'access' };
+  var sheet = getOrdersSheet();
+  var rowNo = findOrderRow(sheet, OC.order, order);
+  var g = rowNo ? PAID_GUIDES[sheet.getRange(rowNo, OC.guide).getValue()] : null;
+  var f = g && g.files && /^\d{1,2}$/.test(String(i)) ? g.files[Number(i)] : null;
+  if (!f) return { error: 'file' };
+  var file = DriveApp.getFileById(f.id);
+  return { name: f.filename || file.getName(), data: Utilities.base64Encode(file.getBlob().getBytes()) };
 }
 
 // Знаходить замовлення, перепитує статус у mono, оновлює рядок і один раз надсилає гайд.
@@ -386,25 +404,25 @@ function sendCourseAccess(email, name, g, order) {
   var hi = name ? 'Привіт, ' + name + '!' : 'Привіт!';
   var m = materials(g);
   var page = g.returnUrl + '?order=' + order;
+  var video = m.video ? 'https://youtu.be/' + m.video : page;
   var btn = 'display:inline-block;background:#4F9D5F;color:#0E0F11;padding:12px 22px;border-radius:3px;text-decoration:none;font-weight:bold';
   var html =
     '<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#1a1a1a;max-width:560px">' +
     '<p>' + hi + '</p>' +
     '<p>Дякуємо за покупку! Ось ваш доступ до майстеркласу «' + g.title + '». Усе зібрали на одній сторінці: відео і матеріали.</p>' +
     '<p><a href="' + page + '" style="' + btn + '">Відкрити майстерклас</a></p>' +
-    '<p style="margin-top:24px"><b>Відео:</b> <a href="https://youtu.be/' + m.video + '">дивитися на YouTube</a></p>' +
-    '<p style="margin-bottom:4px"><b>Матеріали (PDF):</b></p><ul style="padding-left:20px;margin-top:0">' +
+    '<p style="margin-top:24px"><b>Відео:</b> <a href="' + video + '">дивитися на YouTube</a></p>' +
+    '<p style="margin-bottom:4px"><b>Матеріали (PDF), завантажити можна на сторінці майстеркласу:</b></p><ul style="padding-left:20px;margin-top:0">' +
     m.files.map(function (f) {
-      return '<li style="margin-bottom:6px"><a href="' + f.download + '">' + f.title + '</a>' +
+      return '<li style="margin-bottom:6px">' + f.title +
         (f.about ? '<br><span style="color:#666;font-size:14px">' + f.about + '</span>' : '') + '</li>';
     }).join('') + '</ul>' +
-    '<p>Збережіть цей лист: посилання постійні. Будь ласка, не пересилайте їх іншим, це навчання за гроші й праця Євгена.</p>' +
+    '<p>Збережіть цей лист: посилання постійне. Будь ласка, не пересилайте його іншим, це навчання за гроші й праця Євгена.</p>' +
     '<p>Якщо щось не відкривається або є питання до Євгена, просто відповідайте на цей лист.</p>' +
     '<p>Алекс, Content Chameleon<br><a href="' + SITE + '">content-chameleon.com</a></p>' +
     '</div>';
-  var text = hi + '\n\nДякуємо за покупку! Майстерклас «' + g.title + '»:\n' + page +
-    '\n\nВідео: https://youtu.be/' + m.video + '\n' +
-    m.files.map(function (f) { return f.title + ': ' + f.download; }).join('\n') +
+  var text = hi + '\n\nДякуємо за покупку! Майстерклас «' + g.title + '» (відео і PDF):\n' + page +
+    '\n\nВідео: ' + video +
     '\n\nАлекс, Content Chameleon';
   var opts = { name: SENDER_NAME, htmlBody: html };
   if (REPLY_TO) opts.replyTo = REPLY_TO;
