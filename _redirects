@@ -37,6 +37,12 @@
 /feed                                 /                 301
 /feed/*                               /                 301
 
+# Old WordPress pages still requested by Google (Search Console 404s, 2026-12)
+/vacancy                              /vacancies.html   301
+/vacancy/                             /vacancies.html   301
+/oferta                               /pricing.html     301
+/oferta/                              /pricing.html     301
+
 # Short URLs without .html -> the canonical .html page
 /pricing                             /pricing.html  301
 /contact                             /contact.html  301
