@@ -12,7 +12,7 @@ RewriteCond %{HTTP_HOST} !^www\. [NC]
 RewriteRule ^ https://www.content-chameleon.com%{REQUEST_URI} [L,R=301]
 
 # Old WordPress URLs -> new pages
-RewriteRule ^(ua|en)/?$ / [L,R=301]
+RewriteRule ^ua/?$ / [L,R=301]
 RewriteRule ^(vacancii-ua|vacancii-en|copywriter-ua|lead-generation-specialist-ua|social-media-butterfly-ua)/?$ /vacancies.html [L,R=301]
 RewriteRule ^(wp-admin|wp-login\.php|wp-content|wp-includes|xmlrpc\.php|feed)(/.*)?$ / [L,R=301]
 

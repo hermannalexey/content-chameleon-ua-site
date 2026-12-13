@@ -228,8 +228,10 @@ em { font-style: italic; color: var(--text-secondary); }
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 18px; /* nine Ukrainian items + language switch must fit in one row */
+  white-space: nowrap;
 }
+:lang(en) .nav-links { gap: 28px; }
 .nav-links a {
   font-family: var(--font-display);
   font-size: 12px;
@@ -257,6 +259,7 @@ em { font-style: italic; color: var(--text-secondary); }
   border-radius: 3px;
   letter-spacing: 0.08em !important;
 }
+.nav-links .nav-lang { border: 1px solid var(--border); border-radius: 3px; padding: 5px 9px; }
 .nav-cta:hover { background-color: #5caf6d !important; }
 .nav-cta.active::after { display: none; }
 .nav-burger {
@@ -1496,9 +1499,10 @@ details[open] .faq-icon { transform: rotate(45deg); }
   .contact-body { grid-template-columns: 1fr; gap: 48px; }
 }
 
-/* Burger menu kicks in below 1100px: seven nav items don't fit in one row on tablets */
-@media (max-width: 1100px) {
+/* Burger menu kicks in below 1200px: the nav items don't fit in one row on smaller screens */
+@media (max-width: 1200px) {
   .nav-links { display: none; }
+  .nav-links .nav-lang { width: fit-content; }
   .nav-links.open {
     display: flex;
     flex-direction: column;
@@ -1509,7 +1513,7 @@ details[open] .faq-icon { transform: rotate(45deg); }
     background-color: var(--bg);
     border-bottom: 1px solid var(--border);
     padding: 28px var(--side-pad);
-    gap: 20px;
+    gap: 20px !important;
     z-index: 499;
   }
   .nav-cta { width: fit-content; }
@@ -1805,7 +1809,7 @@ details[open] .faq-icon { transform: rotate(45deg); }
 @media (max-width: 640px) {
   .hp-symptom { padding: 16px 18px; grid-template-columns: 30px 1fr; }
   .hp-screen .cta-row .btn { width: 100%; justify-content: center; white-space: normal; text-align: center; }
-  .hp-vs-price { white-space: normal; }
+  .hp-vs-price, .hp-offer-side .system-price { white-space: normal; }
 }
 
 /* Prices never break across lines on narrow screens */

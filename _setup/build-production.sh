@@ -36,6 +36,8 @@ printf 'User-agent: *\nAllow: /\n\nSitemap: https://www.content-chameleon.com/si
 # 404.html is served for missing paths at any depth, so anchor its relative links at the root
 sed -i.bak 's#<head>#<head>\
   <base href="/">#' 404.html
+sed -i.bak 's#<head>#<head>\
+  <base href="/en/">#' en/404.html
 
 # Browsers cache CSS/JS, so stamp each deploy's version onto their links;
 # otherwise returning visitors see new HTML with old styles.
@@ -45,7 +47,7 @@ find . -name '*.bak' -delete
 
 grep -q "styles.css?v=${V}" index.html || { echo "ERROR: CSS version stamp missing"; exit 1; }
 # Link-only pages (e.g. algorytmy/) keep their noindex on purpose: they carry data-keep-noindex
-stray=$(grep -rl 'noindex' --include='*.html' . | grep -v '^./404.html$' | xargs grep -L 'data-keep-noindex' || true)
+stray=$(grep -rl 'noindex' --include='*.html' . | grep -vE '^\./(en/)?404\.html$' | xargs grep -L 'data-keep-noindex' || true)
 if [ -n "$stray" ]; then
   echo "$stray"; echo "ERROR: noindex still present in the files above"; exit 1
 fi
